@@ -1,0 +1,63 @@
+# dive.sh
+
+My Arch Linux setup in one script: install plain Arch, run `./dive.sh`, reboot.
+
+```
+ acid #E6FF00 · violet #9D4EDD · void #0A0A0D · square corners everywhere
+```
+
+## What it sets up
+
+| | |
+|---|---|
+| **System** | CachyOS repos (CPU-optimized packages), `linux-cachyos` kernel + an LTS backup kernel, NVIDIA open driver, CachyOS tuning, `scx_lavd` gaming scheduler |
+| **Gaming** | Steam, Proton-CachyOS, Lutris, Heroic, MangoHud, Gamescope, GameMode, Wine |
+| **Apps** | Firefox, Vesktop, Spotify, VS Code, Nautilus |
+| **Shell** | fish (autosuggestions, autopair, Pure prompt, fzf history/file search, zoxide, `done` notifications), eza, bat |
+| **Editor** | Neovim with LazyVim |
+| **Desktop** | niri scrolling tiling + a restyled build of [Pond](https://butterfly.so/pond)'s shell: sidebar with workspace minimap, settings, notifications, lock screen, login screen, launcher (Vicinae), kitty and fastfetch themes |
+| **Boot** | Stock GRUB, Windows added to the menu, 10 s timeout |
+
+## Quick start
+
+On a fresh Arch install (see [INSTALL.md](INSTALL.md) for the whole walkthrough, from wiping the drive):
+
+```bash
+sudo pacman -S --needed git
+git clone https://github.com/diveshbakshani/dives.sh
+cd dives.sh
+./dive.sh
+```
+
+Takes a while (it compiles the desktop). Then reboot.
+
+## Changing things
+
+| To change… | Edit | Then run |
+|---|---|---|
+| Apps | `lists/pacman.txt`, `lists/aur.txt` | `./dive.sh apps` |
+| Desktop colours | `desktop/shell/Dive.qml` (sidebar, settings), `desktop/lockscreen/Theme.qml` | `./dive.sh desktop` |
+| Terminal / launcher / fastfetch | `desktop/config/` | `./dive.sh desktop` |
+| fish | `dotfiles/fish/` | `./dive.sh dotfiles` |
+
+Steps can be run on their own or together: `base`, `apps`, `desktop`, `dotfiles`, `grub`.
+
+## How the desktop works
+
+The desktop is Pond's open-source interface ([bflycomputer/pond-interface](https://github.com/bflycomputer/pond-interface), BSD-3-Clause), built from source into my own packages (`dive-shell`, `dive-lockscreen`, `dive-wallpaper`, `dive-screenshot`).
+
+This repo doesn't copy Pond's code. Each package downloads a pinned upstream commit, and `desktop/patch.py` applies my changes while it builds:
+
+- the dive.sh theme as the default (named "Dive" in Settings → Appearance)
+- every rounded corner squared off (230+ of them)
+- Chakra Petch as the display font
+- manual, Butterfly logo, links and fonts removed
+- update checks via Arch's `checkupdates` + `pacman` instead of Pond's package manager
+
+**Updating to a newer Pond:** change `_commit=` in the four `packages/dive-*/PKGBUILD` files, then `./dive.sh desktop`. If Pond changed something a patch relies on, the build stops and says which patch, so you never end up with a half-themed desktop.
+
+## Credits
+
+- Desktop interface: [Pond](https://github.com/bflycomputer/pond-interface) by Butterfly Interaction (BSD-3-Clause; the license ships with each package)
+- Kernel, repos and gaming packages: [CachyOS](https://cachyos.org)
+- Fonts: Chakra Petch, Onest, Advent Pro (SIL Open Font License)
