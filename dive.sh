@@ -201,7 +201,8 @@ step_dotfiles() {
 step_grub() {
   step "GRUB: stock look, Windows in the menu"
   local g=/etc/default/grub
-  [[ -f $g && -d /boot/grub ]] || { warn "GRUB isn't installed (different bootloader?); skipping"; return; }
+  # /boot is often readable by root only (archinstall sets the ESP to 0700), so check with sudo
+  [[ -f $g ]] && sudo test -d /boot/grub || { warn "GRUB isn't installed (different bootloader?); skipping"; return; }
   pac os-prober ntfs-3g
   [[ -e $g.before-dive ]] || sudo cp "$g" "$g.before-dive"
 
@@ -218,7 +219,7 @@ step_grub() {
 
   # Boot whatever you picked last time (Arch or Windows). GRUB can only save
   # that choice when /boot/grub isn't on btrfs, so check first.
-  if [[ $(findmnt -no FSTYPE --target /boot/grub) == btrfs ]]; then
+  if [[ $(findmnt -no FSTYPE --target /boot) == btrfs ]]; then
     warn "/boot is on btrfs, where GRUB can't remember the last choice; it will default to Arch"
     set_grub GRUB_DEFAULT 0
     set_grub GRUB_SAVEDEFAULT false
@@ -227,7 +228,7 @@ step_grub() {
     set_grub GRUB_SAVEDEFAULT true
     note "GRUB will boot whatever you picked last time"
   fi
-  [[ -e /boot/vmlinuz-linux-cachyos ]] && set_grub GRUB_TOP_LEVEL '"/boot/vmlinuz-linux-cachyos"'
+  sudo test -e /boot/vmlinuz-linux-cachyos && set_grub GRUB_TOP_LEVEL '"/boot/vmlinuz-linux-cachyos"'
 
   sudo grub-mkconfig -o /boot/grub/grub.cfg
   if sudo grep -qi "windows" /boot/grub/grub.cfg; then
