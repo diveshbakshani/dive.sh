@@ -225,6 +225,29 @@ step_dotfiles() {
     note "fish is now your default shell"
   fi
 
+  say "App installer (install-app / uninstall-app)"
+  pac fzf
+  ensure_paru
+  mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications"
+  install -m755 "$HERE"/dotfiles/bin/* "$HOME/.local/bin/"
+  # Launcher entries: Super+Space, then type "install" or "uninstall"
+  local name title icon
+  for name in install-app uninstall-app; do
+    if [[ $name == install-app ]]; then title="Install apps"; icon=system-software-install
+    else title="Uninstall apps"; icon=edit-delete; fi
+    cat > "$HOME/.local/share/applications/dive-$name.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=$title
+Comment=Search Arch, CachyOS and the AUR
+Icon=$icon
+Exec=kitty --title "$title" -e $HOME/.local/bin/$name --pause
+Terminal=false
+Categories=System;PackageManager;
+DESKTOP
+  done
+  note "Super+Space → \"install\" (or run install-app in a terminal)"
+
   say "LazyVim"
   if [[ -e $CFG/nvim ]]; then
     note "you already have an nvim config; leaving it alone"

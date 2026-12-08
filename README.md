@@ -13,6 +13,7 @@ My Arch Linux setup in one script: install plain Arch, run `./dive.sh`, reboot.
 | **System** | CachyOS repos (CPU-optimized packages), `linux-cachyos` kernel + an LTS backup kernel, NVIDIA open driver, CachyOS tuning, `scx_lavd` gaming scheduler |
 | **Gaming** | Steam, Proton-CachyOS, Lutris, Heroic, MangoHud, Gamescope, GameMode, Wine |
 | **Apps** | Firefox, Vesktop, Spotify, VS Code, Nautilus |
+| **Apps on demand** | `install-app` / `uninstall-app` (or Super+Space → "install"): fuzzy search across Arch, CachyOS and the AUR, installs with paru |
 | **Shell** | fish (autosuggestions, autopair, Pure prompt, fzf history/file search, zoxide, `done` notifications), eza, bat |
 | **Editor** | Neovim with LazyVim |
 | **Desktop** | niri scrolling tiling + a restyled build of [Pond](https://butterfly.so/pond)'s shell: sidebar with workspace minimap, settings, notifications, lock screen, login screen, launcher (Vicinae), kitty and fastfetch themes |

@@ -2,6 +2,8 @@
 # Gray suggestions while you type are built into fish: press → (or Ctrl+F) to accept.
 # Tab shows completions for commands, flags, files, git branches, and more.
 
+fish_add_path -g ~/.local/bin   # install-app, uninstall-app and your own scripts
+
 set -gx EDITOR nvim
 set -gx VISUAL nvim
 
@@ -35,6 +37,8 @@ if status is-interactive
 
     # z <part of a folder name> jumps there (learns from where you cd)
     zoxide init fish | source
+
+    # install-app [words] / uninstall-app [words]: fuzzy package search with paru
 
     # fzf.fish: Ctrl+R history, Ctrl+Alt+F files, Ctrl+Alt+L git log,
     # Ctrl+Alt+V variables (moved off Ctrl+V so Ctrl+V pastes like normal)

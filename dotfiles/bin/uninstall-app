@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# uninstall-app [search words]
+# Live-search the apps you installed yourself, pick one or more, and remove
+# them along with dependencies nothing else needs.
+#   Type to filter · Tab selects several · Enter removes · Esc cancels
+
+set -uo pipefail
+
+pause=0
+[[ ${1:-} == --pause ]] && { pause=1; shift; }
+finish() { (( pause )) && read -rp $'\nPress Enter to close ' _; exit "${1:-0}"; }
+
+FZF_COLORS='bg+:#131218,fg:#D8D5CC,fg+:#F2F0EA,hl:#9D4EDD,hl+:#C9A3F0,pointer:#FF3B30,marker:#FF3B30,prompt:#FF3B30,info:#6B6478,header:#6B6478,border:#262136,spinner:#9D4EDD,query:#F2F0EA'
+
+# Only packages installed on purpose (not ones pulled in as dependencies)
+mapfile -t picks < <(
+  pacman -Qeq |
+  fzf --multi --query="$*" --prompt="uninstall › " \
+      --header="Type to search · Tab: pick several · Enter: remove · Esc: cancel" \
+      --preview='pacman -Qi {1} | grep -E "^(Name|Version|Description|Installed Size|Install Date|Required By)"' \
+      --preview-window='right,55%,wrap,border-left' \
+      --color="$FZF_COLORS" --layout=reverse --height=100%
+)
+(( ${#picks[@]} )) || { echo "Nothing picked."; finish 0; }
+
+echo
+paru -Rns "${picks[@]}"
+finish $?
