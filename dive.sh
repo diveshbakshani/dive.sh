@@ -248,6 +248,12 @@ DESKTOP
   done
   note "Super+Space → \"install\" (or run install-app in a terminal)"
 
+  if [[ -f /usr/share/applications/firefox.desktop ]]; then
+    xdg-mime default firefox.desktop x-scheme-handler/http x-scheme-handler/https text/html application/xhtml+xml
+    xdg-settings set default-web-browser firefox.desktop 2>/dev/null || true
+    note "Firefox is the default browser"
+  fi
+
   say "LazyVim"
   if [[ -e $CFG/nvim ]]; then
     note "you already have an nvim config; leaving it alone"

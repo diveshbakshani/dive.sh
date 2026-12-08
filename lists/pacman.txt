@@ -41,5 +41,6 @@ wl-clipboard
 
 # System
 pacman-contrib
+xdg-utils                 # default apps (browser, file manager)
 os-prober
 ntfs-3g
