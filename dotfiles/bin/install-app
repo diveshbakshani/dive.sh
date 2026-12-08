@@ -10,6 +10,18 @@ pause=0
 [[ ${1:-} == --pause ]] && { pause=1; shift; }
 finish() { (( pause )) && read -rp $'\nPress Enter to close ' _; exit "${1:-0}"; }
 
+# Launcher and sidebar read the app list when they start, so refresh them
+# when the change involved an app with a menu entry (and an icon).
+refresh_apps() {
+  echo "Refreshing the launcher and sidebar..."
+  systemctl --user restart vicinae.service 2>/dev/null || true
+  if [[ -n ${NIRI_SOCKET:-} ]] && pgrep -f "qs -c pond-shell" >/dev/null; then
+    pkill -f "qs -c pond-shell"; sleep 1
+    niri msg action spawn -- qs -c pond-shell
+  fi
+}
+has_app_entry() { pacman -Ql "$@" 2>/dev/null | grep -q '/usr/share/applications/.*\.desktop$'; }
+
 # dive.sh colours
 FZF_COLORS='bg+:#131218,fg:#D8D5CC,fg+:#F2F0EA,hl:#9D4EDD,hl+:#C9A3F0,pointer:#E6FF00,marker:#E6FF00,prompt:#E6FF00,info:#6B6478,header:#6B6478,border:#262136,spinner:#9D4EDD,query:#F2F0EA'
 
@@ -26,4 +38,6 @@ mapfile -t picks < <(
 
 echo
 paru -S --needed "${picks[@]}"
-finish $?
+status=$?
+(( status == 0 )) && has_app_entry "${picks[@]}" && refresh_apps
+finish $status
