@@ -158,7 +158,9 @@ step_desktop() {
   for svc in NetworkManager bluetooth power-profiles-daemon; do
     sudo systemctl enable "$svc" >/dev/null 2>&1 && note "$svc on" || note "$svc: not available"
   done
-  local dm; dm=$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)
+  # Only if another login manager is actually enabled (the link exists)
+  local dm=""
+  [[ -L /etc/systemd/system/display-manager.service ]] && dm=$(readlink -f /etc/systemd/system/display-manager.service)
   if [[ -n $dm && $dm != *sddm* ]]; then
     warn "Turning off $(basename "$dm") so SDDM (the dive.sh login screen) runs instead"
     sudo systemctl disable "$(basename "$dm")"
