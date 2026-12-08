@@ -17,7 +17,7 @@ if status is-interactive
 
     # Suggestion and syntax colours
     set -g fish_color_autosuggestion 4A4458
-    set -g fish_color_command E6FF00
+    set -g fish_color_command D4E57A
     set -g fish_color_param F2F0EA
     set -g fish_color_quote C9A3F0
     set -g fish_color_error FF3B30
