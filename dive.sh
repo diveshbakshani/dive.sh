@@ -101,6 +101,29 @@ step_base() {
     pac mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon
   fi
 
+  if grep -qiE 'ethernet.*realtek.*(8125|2\.5g)' <<<"$gpus"; then
+    say "Realtek 2.5G Ethernet: turning off Energy Efficient Ethernet (it can cut download speeds)"
+    pac ethtool
+    sudo install -Dm755 /dev/stdin /etc/NetworkManager/dispatcher.d/50-dive-eee-off <<'SH'
+#!/bin/sh
+# dive.sh: turn off Energy Efficient Ethernet on Realtek ports whenever they
+# connect. The default Linux driver handles EEE poorly on RTL8125 2.5G chips.
+[ "$2" = "up" ] || exit 0
+driver=$(basename "$(readlink -f "/sys/class/net/$1/device/driver")" 2>/dev/null)
+case "$driver" in
+  r8169|r8125) /usr/bin/ethtool --set-eee "$1" eee off 2>/dev/null ;;
+esac
+exit 0
+SH
+    sudo systemctl enable --now NetworkManager-dispatcher.service >/dev/null 2>&1 || true
+    local nic
+    for nic in /sys/class/net/*; do
+      case "$(basename "$(readlink -f "$nic/device/driver")" 2>/dev/null)" in
+        r8169|r8125) sudo ethtool --set-eee "$(basename "$nic")" eee off 2>/dev/null || true ;;
+      esac
+    done
+  fi
+
   say "CachyOS system tuning + sched-ext gaming scheduler"
   pac cachyos-settings scx-scheds scx-tools
   if [[ ! -f /etc/scx_loader/config.toml ]]; then
