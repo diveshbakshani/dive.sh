@@ -155,6 +155,13 @@ step_desktop() {
   [[ -e $CFG/niri/config.kdl ]] || { cp -a /etc/skel/.config/niri "$CFG/"; note "niri config installed"; }
   [[ -e $CFG/kitty/kitty.conf ]] || { cp -a /etc/skel/.config/kitty "$CFG/"; note "kitty config installed"; }
 
+  say "Launcher"
+  if [[ -f /usr/lib/systemd/user/vicinae.service ]]; then
+    systemctl --user enable vicinae.service >/dev/null 2>&1 && note "Vicinae starts with the desktop (Super+Space)"
+  else
+    warn "Vicinae isn't installed, so Super+Space won't open anything. Install it with: paru -S vicinae-bin"
+  fi
+
   say "Services"
   local svc
   for svc in NetworkManager bluetooth power-profiles-daemon; do
@@ -231,6 +238,24 @@ step_grub() {
     note "GRUB will boot whatever you picked last time"
   fi
   sudo test -e /boot/vmlinuz-linux-cachyos && set_grub GRUB_TOP_LEVEL '"/boot/vmlinuz-linux-cachyos"'
+
+  # CachyOS's GRUB adds extra entries: a duplicate "Arch Linux" (15_uki) and an
+  # "(EFI BootNext)" copy of every firmware boot entry (31_efi_bootnext).
+  # Switch those scripts off, and keep them off when GRUB updates.
+  local extra=(/etc/grub.d/15_uki /etc/grub.d/31_efi_bootnext) s
+  for s in "${extra[@]}"; do [[ -e $s ]] && sudo chmod -x "$s"; done
+  sudo install -Dm644 /dev/stdin /etc/pacman.d/hooks/00-dive-grub-menu.hook <<HOOK
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = grub
+
+[Action]
+Description = Keeping the dive.sh GRUB menu tidy...
+When = PostTransaction
+Exec = /usr/bin/sh -c 'chmod -x ${extra[*]} 2>/dev/null; grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1; true'
+HOOK
 
   sudo grub-mkconfig -o /boot/grub/grub.cfg
   if sudo grep -qi "windows" /boot/grub/grub.cfg; then
