@@ -42,7 +42,7 @@ Takes a while (it compiles the desktop). Then reboot.
 | Terminal / launcher / fastfetch | `desktop/config/` | `./dive.sh shell` |
 | fish | `dotfiles/fish/` | `./dive.sh dotfiles` |
 
-Steps can be run on their own or together: `base`, `apps`, `desktop`, `dotfiles`, `grub`.
+Steps can be run on their own or together: `base`, `apps`, `desktop`, `dotfiles`, `grub`. Extras: `shell` (rebuild just the sidebar) and `pond-update`.
 
 ## How the desktop works
 
@@ -56,7 +56,12 @@ This repo doesn't copy Pond's code. Each package downloads a pinned upstream com
 - manual, Butterfly logo, links and fonts removed
 - update checks via Arch's `checkupdates` + `pacman` instead of Pond's package manager
 
-**Updating to a newer Pond:** change `_commit=` in the four `packages/dive-*/PKGBUILD` files, then `./dive.sh desktop`. If Pond changed something a patch relies on, the build stops and says which patch, so you never end up with a half-themed desktop.
+**Updating to a newer Pond** happens two ways:
+
+- **Automatically:** every Monday a GitHub Action checks Pond for new commits and tests these patches against them. If they still fit, it opens a **pull request** with the update and a list of what changed in Pond: merge it, then `git pull && ./dive.sh desktop`. If a patch broke, it opens an **issue** naming the patch and changes nothing. You can also run it from the Actions tab → *Check for Pond updates* → *Run workflow*.
+- **By hand:** `./dive.sh pond-update` does the same check, then rebuilds the desktop right away.
+
+Either way, you never end up with a half-themed desktop.
 
 ## Credits
 

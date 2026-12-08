@@ -1,0 +1,55 @@
+# Every Monday, check Pond for new commits and test dive.sh's patches on them.
+#   Patches still fit  -> opens (or updates) a pull request with the update
+#                         and a list of what changed in Pond. Merge it, then
+#                         on your PC: git pull && ./dive.sh desktop
+#   A patch broke      -> opens an issue saying which one, changes nothing.
+# Run it any time from the Actions tab: "Check for Pond updates" > Run workflow.
+
+name: Check for Pond updates
+
+on:
+  schedule:
+    - cron: "17 14 * * 1"   # Mondays, 8:17 AM Central (14:17 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Pond and test the dive.sh patches
+        id: update
+        run: |
+          code=0
+          scripts/pond-update.sh --summary "$RUNNER_TEMP/summary.md" || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          case $code in 0|10|20) ;; *) exit "$code" ;; esac
+
+      - name: Open a pull request with the update
+        if: steps.update.outputs.code == '0'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: pond-update
+          delete-branch: true
+          title: "Update Pond to ${{ steps.update.outputs.short }}"
+          commit-message: "Update Pond to ${{ steps.update.outputs.short }}"
+          body-path: ${{ runner.temp }}/summary.md
+          labels: pond-update
+
+      - name: Open an issue when a patch no longer fits
+        if: steps.update.outputs.code == '20'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Pond ${{ steps.update.outputs.short }}: a dive.sh patch needs updating"
+        run: |
+          if gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number' | grep -q .; then
+            echo "Issue already open."
+          else
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/summary.md"
+          fi
