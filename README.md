@@ -36,8 +36,9 @@ Takes a while (it compiles the desktop). Then reboot.
 | To change… | Edit | Then run |
 |---|---|---|
 | Apps | `lists/pacman.txt`, `lists/aur.txt` | `./dive.sh apps` |
-| Desktop colours | `desktop/shell/Dive.qml` (sidebar, settings), `desktop/lockscreen/Theme.qml` | `./dive.sh desktop` |
-| Terminal / launcher / fastfetch | `desktop/config/` | `./dive.sh desktop` |
+| Sidebar / settings look | `desktop/shell/` | `./dive.sh shell` (rebuilds and restarts just the sidebar) |
+| Lock / login screen | `desktop/lockscreen/Theme.qml` | `./dive.sh desktop` |
+| Terminal / launcher / fastfetch | `desktop/config/` | `./dive.sh shell` |
 | fish | `dotfiles/fish/` | `./dive.sh dotfiles` |
 
 Steps can be run on their own or together: `base`, `apps`, `desktop`, `dotfiles`, `grub`.

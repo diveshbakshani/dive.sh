@@ -13,6 +13,7 @@
 #   ./dive.sh <step>...  only some steps, e.g.  ./dive.sh desktop
 #
 # Steps: base  apps  desktop  dotfiles  grub
+#        shell   (rebuild just the sidebar after a theme tweak)
 # Safe to re-run: every step skips what's already done.
 
 set -euo pipefail
@@ -132,19 +133,39 @@ step_apps() {
 }
 
 # ---------------------------------------------------------------- desktop
-step_desktop() {
-  step "DESKTOP: dive.sh shell, lock screen, login screen"
+build_pkg() {  # build_pkg <dir in packages/>
   export SRCDEST="$HERE/.cache/sources"
   mkdir -p "$SRCDEST"
+  say "Building $1"
+  ( cd "$HERE/packages/$1" && makepkg -sicf --noconfirm )
+  rm -rf "$HERE/packages/$1/"{src,pkg} "$HERE/packages/$1/"*.pkg.tar.zst
+}
+
+restart_shell() {  # one clean copy of the sidebar, if we're inside niri
+  [[ -n ${NIRI_SOCKET:-} ]] || return 0
+  pkill -f "qs -c pond-shell" 2>/dev/null || true
+  sleep 1
+  niri msg action spawn -- qs -c pond-shell
+  note "sidebar restarted"
+}
+
+# Rebuild only the sidebar/settings package (after editing desktop/shell or desktop/config)
+step_shell() {
+  step "SHELL: rebuild the sidebar and restart it"
+  build_pkg dive-shell
+  restart_shell
+}
+
+step_desktop() {
+  step "DESKTOP: dive.sh shell, lock screen, login screen"
   pac git python
 
   # Build order matters: later packages depend on earlier ones.
   local p
   for p in ttf-onest ttf-advent-pro ttf-chakra-petch dive-wallpaper dive-screenshot dive-lockscreen dive-shell; do
-    say "Building $p"
-    ( cd "$HERE/packages/$p" && makepkg -sicf --noconfirm )
-    rm -rf "$HERE/packages/$p/"{src,pkg} "$HERE/packages/$p/"*.pkg.tar.zst
+    build_pkg "$p"
   done
+  restart_shell
 
   say "Desktop configs for your user"
   if [[ -e $CFG/niri/config.kdl ]] && ! grep -q 'include "./shell/config.kdl"' "$CFG/niri/config.kdl"; then
@@ -267,10 +288,11 @@ HOOK
 
 # ---------------------------------------------------------------- main
 ALL=(base apps desktop dotfiles grub)
+EXTRA=(shell)  # not part of a full run
 STEPS=("$@")
 (( ${#STEPS[@]} )) || STEPS=("${ALL[@]}")
 for s in "${STEPS[@]}"; do
-  [[ " ${ALL[*]} " == *" $s "* ]] || die "Unknown step '$s'. Steps: ${ALL[*]}"
+  [[ " ${ALL[*]} ${EXTRA[*]} " == *" $s "* ]] || die "Unknown step '$s'. Steps: ${ALL[*]} ${EXTRA[*]}"
 done
 
 exec > >(tee -a "$LOG") 2>&1
@@ -284,4 +306,4 @@ step "DONE"
 say "Reboot, log in on the dive.sh login screen, and you're in."
 note "Log of everything that happened: $LOG"
 note "Change apps: edit lists/*.txt, then ./dive.sh apps"
-note "Change the look: edit desktop/, then ./dive.sh desktop"
+note "Change the look: edit desktop/, then ./dive.sh shell (sidebar) or ./dive.sh desktop (everything)"
