@@ -151,6 +151,9 @@ def patch_shell(src):
     else:
         failed("Theme picker label: north entry not found in Panel.qml")
 
+    # Square on/off switch (Pond's rolling round knob breaks when squared)
+    install(OVERLAY / "shell" / "Toggle.qml", shell / "Toggle.qml", "Square on/off switch")
+
     # Fonts
     replace(shell / "Theme.qml", 'titleFontFamily: "Pond Gramercy"', 'titleFontFamily: "Chakra Petch"',
             "Title font: Chakra Petch")
