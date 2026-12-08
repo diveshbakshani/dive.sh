@@ -1,0 +1,102 @@
+# Pond's desktop shell (sidebar, minimap, settings, notifications) and niri
+# setup, built from upstream source (BSD-3-Clause) with the dive.sh changes
+# applied. Recipe based on Butterfly's pond-shell PKGBUILD.
+
+pkgname=dive-shell
+pkgver=0.3.0.r8
+pkgrel=1
+pkgdesc='dive.sh shell for niri (from Pond)'
+arch=('any')
+url='https://github.com/bflycomputer/pond-interface'
+license=('BSD-3-Clause')
+install=dive-shell.install
+depends=(
+  'bluez'
+  'brightnessctl'
+  'capitaine-cursors'
+  'ddcutil'
+  'fastfetch'
+  'gsettings-desktop-schemas'
+  'imagemagick'
+  'iw'
+  'kitty'
+  'libcanberra'
+  'dive-lockscreen'
+  'dive-screenshot'
+  'dive-wallpaper'
+  'networkmanager'
+  'niri'
+  'pacman-contrib'
+  'pipewire'
+  'power-profiles-daemon'
+  'python'
+  'python-gobject'
+  'python-pyqt6'
+  'qt6-declarative'
+  'qt6-imageformats'
+  'qt6-svg'
+  'qt6-wayland'
+  'quickshell'
+  'systemd'
+  'ttf-advent-pro'
+  'ttf-chakra-petch'
+  'ttf-ibm-plex'
+  'ttf-jetbrains-mono'
+  'ttf-onest'
+  'upower'
+)
+optdepends=(
+  'vicinae: app launcher (Super+Space); install from the AUR'
+  'nautilus: file manager (Super+E)'
+)
+makedepends=('git' 'python')
+provides=('pond-shell')
+conflicts=('pond-shell')
+backup=(
+  'etc/xdg/kitty/kitty.conf'
+  'etc/xdg/fastfetch/config.jsonc'
+  'etc/xdg/gtk-3.0/settings.ini'
+  'etc/xdg/gtk-4.0/settings.ini'
+)
+
+_commit=8b6dea44596a6474f33c20035d4312a9f3dee4bd
+source=("pond-interface::git+$url.git#commit=$_commit")
+sha256sums=('SKIP')
+
+prepare() {
+  python "$startdir/../../desktop/patch.py" pond-interface --only shell config
+}
+
+package() {
+  cd pond-interface
+  find shell -type f \( -name '*.qml' -o -name '*.js' -o -name 'qmldir' \
+    -o -name '*.svg' -o -name '*.png' -o -name '*.py' -o -name '*.qsb' \) \
+    -exec install -Dm644 '{}' "$pkgdir/usr/share/pond-interface/{}" \;
+  install -d "$pkgdir/etc/xdg/quickshell"
+  ln -s /usr/share/pond-interface/shell "$pkgdir/etc/xdg/quickshell/pond-shell"
+
+  install -Dm644 config/gtk-3.0/settings.ini "$pkgdir/etc/xdg/gtk-3.0/settings.ini"
+  install -Dm644 config/gtk-4.0/settings.ini "$pkgdir/etc/xdg/gtk-4.0/settings.ini"
+  install -Dm644 config/glib-2.0/*.gschema.override -t "$pkgdir/usr/share/glib-2.0/schemas"
+
+  local defaults=/usr/share/pond-interface/config
+  install -Dm644 config/niri/shell/*.kdl -t "$pkgdir$defaults/niri/shell"
+
+  install -Dm644 config/kitty/etc/kitty.conf "$pkgdir/etc/xdg/kitty/kitty.conf"
+  install -Dm644 config/kitty/agent-status.py -t "$pkgdir$defaults/kitty"
+  install -Dm644 config/fastfetch/config.jsonc "$pkgdir/etc/xdg/fastfetch/config.jsonc"
+
+  # Launcher colours (the id Settings > Appearance asks Vicinae for)
+  install -Dm644 "$startdir/../../desktop/config/vicinae-theme.toml" \
+    "$pkgdir/usr/share/vicinae/themes/pond-north.toml"
+
+  # Starting configs for new users (build.sh also copies these into your home)
+  install -Dm644 config/niri/config.kdl "$pkgdir/etc/skel/.config/niri/config.kdl"
+  install -Dm644 config/niri/cfg/*.kdl -t "$pkgdir/etc/skel/.config/niri/cfg"
+  ln -s "$defaults/niri/shell" "$pkgdir/etc/skel/.config/niri/shell"
+  install -Dm644 config/kitty/kitty.conf "$pkgdir/etc/skel/.config/kitty/kitty.conf"
+  install -Dm644 config/kitty/themes/default.conf "$pkgdir$defaults/kitty/themes/default.conf"
+  ln -s "$defaults/kitty/themes/default.conf" "$pkgdir/etc/skel/.config/kitty/current-theme.conf"
+
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

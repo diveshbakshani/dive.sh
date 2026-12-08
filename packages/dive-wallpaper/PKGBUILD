@@ -1,0 +1,39 @@
+# Pond's wallpaper engine, built from upstream source (BSD-3-Clause).
+# Recipe based on Butterfly's pond-wallpaper PKGBUILD.
+
+pkgname=dive-wallpaper
+pkgver=0.3.0.r8
+pkgrel=1
+pkgdesc='Wallpaper engine for dive.sh (from Pond)'
+arch=('any')
+url='https://github.com/bflycomputer/pond-interface'
+license=('BSD-3-Clause')
+depends=('python' 'python-pyqt6' 'qt6-declarative' 'qt6-imageformats' 'qt6-svg' 'qt6-wayland' 'quickshell' 'zenity')
+makedepends=('git' 'qt6-shadertools')
+provides=('pond-wallpaper')
+conflicts=('pond-wallpaper')
+
+# Upstream commit to build. To update: change this, then run ../../build.sh again.
+_commit=8b6dea44596a6474f33c20035d4312a9f3dee4bd
+source=("pond-interface::git+$url.git#commit=$_commit")
+sha256sums=('SKIP')
+
+build() {
+  cd pond-interface/wallpaper/daylight
+  /usr/lib/qt6/bin/qsb --qt6 -o sky.frag.qsb sky.frag
+}
+
+package() {
+  cd pond-interface
+  install -Dm644 wallpaper/daylight/{Sky.qml,SkyState.js,qmldir,sky.frag.qsb} \
+    -t "$pkgdir/usr/lib/qt6/qml/Pond/Daylight"
+  install -Dm644 wallpaper/desktop/{qmldir,Window.qml,Content.qml,Reveal.qml} \
+    -t "$pkgdir/usr/lib/qt6/qml/Pond/Wallpaper"
+  find wallpaper/desktop -maxdepth 1 -type f -name '*.qsb' \
+    -exec install -Dm644 '{}' -t "$pkgdir/usr/lib/qt6/qml/Pond/Wallpaper" \;
+  install -Dm755 wallpaper/control.py "$pkgdir/usr/share/pond-interface/wallpaper/control.py"
+  install -Dm644 wallpaper/catalog.json "$pkgdir/usr/share/pond-interface/wallpaper/catalog.json"
+  install -Dm644 wallpaper/included/*.jpg -t "$pkgdir/usr/share/pond-interface/wallpaper/included"
+  install -dm755 "$pkgdir/etc/skel/Pictures/Wallpapers"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

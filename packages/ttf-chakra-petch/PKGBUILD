@@ -1,0 +1,29 @@
+pkgname=ttf-chakra-petch
+pkgver=1.0
+pkgrel=1
+pkgdesc='Chakra Petch: squared techno display font (titles in dive.sh)'
+arch=('any')
+url='https://fonts.google.com/specimen/Chakra+Petch'
+license=('OFL-1.1')
+
+_commit=1179807583d55291a13604e30b6affd988d08bb4
+_source="https://raw.githubusercontent.com/google/fonts/$_commit/ofl/chakrapetch"
+source=(
+  "ChakraPetch-Regular.ttf::$_source/ChakraPetch-Regular.ttf"
+  "ChakraPetch-Medium.ttf::$_source/ChakraPetch-Medium.ttf"
+  "ChakraPetch-SemiBold.ttf::$_source/ChakraPetch-SemiBold.ttf"
+  "ChakraPetch-Bold.ttf::$_source/ChakraPetch-Bold.ttf"
+  "ChakraPetch-OFL.txt::$_source/OFL.txt"
+)
+sha256sums=(
+  '98fcd638baa5c81ff0316b7538ce330ee3b23b1302726de3526d5933a8ecf986'
+  'd480f4f97405fac3600652e2e14fd0b14339031c0af4da11582994878f04d919'
+  '45264de3204ddbd5fb3e14a2402acd5c630d16650ae5fc221d2c52da46a6734b'
+  '65fbf76d95651697275e19db4d717c0e95a789ddd3476478b05292104db278a0'
+  '13831d02389d917d22fcfa6c79f98f8acbf61d230add0e73a4d4dc5f3bfb9e56'
+)
+
+package() {
+  install -Dm644 "$srcdir"/ChakraPetch-{Regular,Medium,SemiBold,Bold}.ttf -t "$pkgdir/usr/share/fonts/TTF"
+  install -Dm644 "$srcdir/ChakraPetch-OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/OFL.txt"
+}

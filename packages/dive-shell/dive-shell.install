@@ -1,0 +1,27 @@
+# Settings > Time can change the time zone without a password prompt.
+# Same rule Pond installs: members of `wheel` may run only
+# `timedatectl set-timezone <Zone/Name>` without a password.
+add_timezone_rule() {
+    local rule=/etc/sudoers.d/10-tzupdate staged
+    [[ -e "$rule" ]] && return 0
+    staged=$(mktemp /etc/sudoers.d/.10-tzupdate.XXXXXX) || return 1
+    printf '%s\n' '%wheel ALL=(root) NOPASSWD: /usr/bin/timedatectl ^set-timezone [A-Za-z0-9_+][A-Za-z0-9_+.-]*(/[A-Za-z0-9_+][A-Za-z0-9_+.-]*)*$' > "$staged"
+    if visudo -cqf "$staged"; then
+        chmod 0440 "$staged" && mv "$staged" "$rule"
+    else
+        rm -f "$staged"
+        return 1
+    fi
+}
+
+post_install() {
+    add_timezone_rule
+}
+
+post_upgrade() {
+    add_timezone_rule
+}
+
+post_remove() {
+    rm -f /etc/sudoers.d/10-tzupdate
+}

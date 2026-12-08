@@ -1,0 +1,38 @@
+# Pond's screenshot tool, built from upstream source (BSD-3-Clause) with the
+# dive.sh changes applied. Recipe based on Butterfly's pond-screenshot PKGBUILD.
+
+pkgname=dive-screenshot
+pkgver=0.3.0.r8
+pkgrel=1
+pkgdesc='Screenshot tool for dive.sh (from Pond)'
+arch=('x86_64')
+url='https://github.com/bflycomputer/pond-interface'
+license=('BSD-3-Clause')
+depends=('niri>=26.04' 'python' 'qt6-declarative>=6.11' 'qt6-svg' 'qt6-wayland' 'quickshell>=0.3.1'
+         'ttf-onest' 'wl-clipboard')
+makedepends=('git' 'cmake' 'ninja' 'python')
+provides=('pond-screenshot')
+conflicts=('pond-screenshot')
+
+_commit=8b6dea44596a6474f33c20035d4312a9f3dee4bd
+source=("pond-interface::git+$url.git#commit=$_commit")
+sha256sums=('SKIP')
+
+prepare() {
+  python "$startdir/../../desktop/patch.py" pond-interface --only screenshot
+}
+
+build() {
+  cmake -S pond-interface/screenshot/native -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  cd pond-interface
+  install -Dm644 screenshot/{qmldir,State.qml,Preview.qml,clipboard.py} \
+    -t "$pkgdir/usr/lib/qt6/qml/Pond/Screenshot"
+  install -Dm644 screenshot/assets/*.svg -t "$pkgdir/usr/lib/qt6/qml/Pond/Screenshot/assets"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
