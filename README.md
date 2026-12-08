@@ -38,11 +38,11 @@ Takes a while (it compiles the desktop). Then reboot.
 |---|---|---|
 | Apps | `lists/pacman.txt`, `lists/aur.txt` | `./dive.sh apps` |
 | Sidebar / settings look | `desktop/shell/` | `./dive.sh shell` (rebuilds and restarts just the sidebar) |
-| Lock / login screen | `desktop/lockscreen/Theme.qml` | `./dive.sh desktop` |
+| Lock / login screen | `desktop/lockscreen/Theme.qml` | `./dive.sh lockscreen` |
 | Terminal / launcher / fastfetch | `desktop/config/` | `./dive.sh shell` |
 | fish | `dotfiles/fish/` | `./dive.sh dotfiles` |
 
-Steps can be run on their own or together: `base`, `apps`, `desktop`, `dotfiles`, `grub`. Extras: `shell` (rebuild just the sidebar) and `pond-update`.
+Steps can be run on their own or together: `base`, `apps`, `desktop`, `dotfiles`, `grub`. Extras: `shell` (rebuild just the sidebar), `lockscreen` (just the lock screen) and `pond-update`.
 
 ## How the desktop works
 

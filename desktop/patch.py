@@ -185,6 +185,21 @@ def patch_lockscreen(src):
     lock = src / "lockscreen"
     install(OVERLAY / "lockscreen" / "Theme.qml", lock / "frontend" / "Theme.qml",
             "Lock and login screen colours + font")
+    # While locked, turn the screens off after a minute without input, even if
+    # an app (a video, a Discord stream) is asking to keep the screen awake.
+    shell_qml = lock / "session" / "Shell.qml"
+    replace(shell_qml, "import Quickshell.Io\n", "import Quickshell.Io\nimport Quickshell.Wayland\n",
+            "Lock screen can watch for idle")
+    replace(shell_qml,
+            '    IpcHandler {\n        target: "lockscreen"',
+            '    IdleMonitor {\n'
+            '        enabled: locker.active\n'
+            '        respectInhibitors: false\n'
+            '        timeout: 60\n'
+            '        onIsIdleChanged: if (isIdle) Quickshell.execDetached(["niri", "msg", "action", "power-off-monitors"])\n'
+            '    }\n'
+            '    IpcHandler {\n        target: "lockscreen"',
+            "Screen turns off 1 min after locking, even during videos")
     square_tree(lock, "Square corners (lock/login)")
 
 

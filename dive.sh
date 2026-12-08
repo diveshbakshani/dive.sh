@@ -14,6 +14,7 @@
 #
 # Steps: base  apps  desktop  dotfiles  grub
 #        shell        (rebuild just the sidebar after a theme tweak)
+#        lockscreen   (rebuild just the lock/login screen)
 #        pond-update  (move to Pond's newest version and rebuild)
 # Safe to re-run: every step skips what's already done.
 
@@ -204,6 +205,19 @@ step_shell() {
   restart_shell
 }
 
+# Rebuild only the lock/login screen package and restart its background copy
+step_lockscreen() {
+  step "LOCK SCREEN: rebuild and restart"
+  build_pkg dive-lockscreen
+  local lock=/usr/share/pond-interface/lockscreen
+  if [[ $(qs -p "$lock" ipc call lockscreen isLocked 2>/dev/null) == true ]]; then
+    warn "Screen is locked right now; the new lock screen takes over after you log out and back in."
+  else
+    pkill -f "qs -d -p $lock" 2>/dev/null || true
+    note "lock screen restarted (it starts again the next time you lock)"
+  fi
+}
+
 # Move to Pond's newest version (if dive.sh's patches still fit) and rebuild
 step_pond_update() {
   step "POND UPDATE: newest Pond, with your dive.sh changes"
@@ -380,7 +394,7 @@ HOOK
 
 # ---------------------------------------------------------------- main
 ALL=(base apps desktop dotfiles grub)
-EXTRA=(shell pond-update)  # not part of a full run
+EXTRA=(shell lockscreen pond-update)  # not part of a full run
 STEPS=("$@")
 (( ${#STEPS[@]} )) || STEPS=("${ALL[@]}")
 for s in "${STEPS[@]}"; do
