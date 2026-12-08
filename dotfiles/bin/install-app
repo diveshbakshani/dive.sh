@@ -15,7 +15,7 @@ FZF_COLORS='bg+:#131218,fg:#D8D5CC,fg+:#F2F0EA,hl:#9D4EDD,hl+:#C9A3F0,pointer:#E
 
 echo "Loading package list..."
 mapfile -t picks < <(
-  paru -Slq 2>/dev/null | sort -u |
+  { pacman -Slq; paru -Slqa 2>/dev/null; } | sort -u |
   fzf --multi --query="$*" --prompt="install › " \
       --header="Type to search · Tab: pick several · Enter: install · Esc: cancel" \
       --preview='paru -Si {1} 2>/dev/null | grep -E "^(Repository|Name|Version|Description|URL|Installed Size|Download Size|Votes|Popularity)"' \
