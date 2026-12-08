@@ -1,0 +1,234 @@
+#!/usr/bin/env bash
+#      _ _                 _
+#   __| (_)_   _____   ___| |__
+#  / _` | \ \ / / _ \ / __| '_ \
+# | (_| | |\ V /  __/_\__ \ | | |
+#  \__,_|_| \_/ \___(_)___/_| |_|
+#
+# Turns a fresh Arch Linux install into dive.sh: CachyOS kernel and gaming
+# stack, NVIDIA driver, your apps, fish + LazyVim, and the dive.sh desktop
+# (Pond's niri shell, restyled).
+#
+#   ./dive.sh            everything, in order
+#   ./dive.sh <step>...  only some steps, e.g.  ./dive.sh desktop
+#
+# Steps: base  apps  desktop  dotfiles  grub
+# Safe to re-run: every step skips what's already done.
+
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG="$HOME/dive.sh-install.log"
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+ACID=$'\e[38;2;230;255;0m'; VIOLET=$'\e[38;2;157;78;221m'; DIM=$'\e[2m'; BOLD=$'\e[1m'; RST=$'\e[0m'
+
+step() { printf '\n%s██ %s%s%s\n' "$ACID" "$BOLD" "$*" "$RST"; }
+say()  { printf '%s//%s %s\n' "$VIOLET" "$RST" "$*"; }
+note() { printf '   %s%s%s\n' "$DIM" "$*" "$RST"; }
+warn() { printf '   %s!%s %s\n' "$VIOLET" "$RST" "$*"; }
+die()  { printf '\n%s✗ %s%s\n' "$VIOLET" "$*" "$RST"; exit 1; }
+
+# Read a package list, dropping comments and blank lines
+list() { sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$HERE/lists/$1"; }
+
+pac() { sudo pacman -S --needed --noconfirm "$@"; }
+
+# ---------------------------------------------------------------- checks
+preflight() {
+  [[ $EUID -ne 0 ]] || die "Run as your normal user, not root. It asks for sudo itself."
+  [[ -f /etc/arch-release ]] || die "This is for Arch Linux."
+  ping -c1 -W3 archlinux.org >/dev/null 2>&1 || die "No internet connection."
+  say "This will ask for your password once, then keep sudo alive while it works."
+  sudo -v
+  ( while true; do sudo -n true; sleep 50; kill -0 "$$" 2>/dev/null || exit; done ) 2>/dev/null &
+}
+
+# ---------------------------------------------------------------- base
+step_base() {
+  step "BASE: CachyOS repos, kernel, NVIDIA, scheduler"
+
+  if ! grep -q '^\[multilib\]' /etc/pacman.conf; then
+    say "Enabling multilib (32-bit libraries for Steam)"
+    sudo sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' /etc/pacman.conf
+  fi
+  sudo pacman -Syu --noconfirm
+  pac base-devel git curl pciutils
+
+  if grep -q '^\[cachyos' /etc/pacman.conf; then
+    note "CachyOS repos already added"
+  else
+    say "Adding CachyOS repos (it picks the best build for your CPU)"
+    local tmp; tmp=$(mktemp -d)
+    curl -fsSL https://mirror.cachyos.org/cachyos-repo.tar.xz -o "$tmp/cachyos-repo.tar.xz"
+    tar -xf "$tmp/cachyos-repo.tar.xz" -C "$tmp"
+    ( cd "$tmp/cachyos-repo" && sudo ./cachyos-repo.sh )
+    rm -rf "$tmp"
+  fi
+
+  say "CachyOS kernel"
+  pac linux-cachyos linux-cachyos-headers
+  say "Backup kernel (pick it in GRUB if the main one ever breaks)"
+  pac linux-cachyos-lts linux-cachyos-lts-headers || warn "No LTS kernel installed; Arch's stock 'linux' kernel stays as the backup."
+
+  if lspci | grep -qi 'vga.*nvidia\|3d.*nvidia'; then
+    say "NVIDIA driver (open modules, required for RTX 50 series)"
+    pac linux-cachyos-nvidia-open nvidia-utils lib32-nvidia-utils nvidia-settings
+    if pacman -Q linux-cachyos-lts >/dev/null 2>&1; then
+      pac linux-cachyos-lts-nvidia-open || warn "No NVIDIA modules for the backup kernel; it will boot with the basic driver."
+    fi
+  fi
+  if lspci | grep -qi 'vga.*amd\|vga.*ati\|display.*amd'; then
+    say "AMD graphics (integrated GPU)"
+    pac mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon
+  fi
+
+  say "CachyOS system tuning + sched-ext gaming scheduler"
+  pac cachyos-settings scx-scheds scx-tools
+  if [[ ! -f /etc/scx_loader/config.toml ]]; then
+    sudo install -Dm644 /dev/stdin /etc/scx_loader/config.toml <<'TOML'
+# Scheduler started at boot. Change it any time with: scxctl switch -s <name> -m <mode>
+default_sched = "scx_lavd"
+default_mode = "Gaming"
+TOML
+  fi
+  sudo systemctl enable scx_loader.service
+}
+
+# ---------------------------------------------------------------- gaming + apps
+ensure_paru() {
+  command -v paru >/dev/null && return
+  say "Installing paru (AUR helper)"
+  local tmp; tmp=$(mktemp -d)
+  git clone --depth 1 https://aur.archlinux.org/paru-bin.git "$tmp/paru-bin"
+  ( cd "$tmp/paru-bin" && makepkg -si --noconfirm )
+  rm -rf "$tmp"
+}
+
+step_apps() {
+  step "APPS: gaming, apps, shell tools"
+  grep -q '^\[cachyos' /etc/pacman.conf || die "Run './dive.sh base' first (gaming packages come from CachyOS)."
+  mapfile -t pkgs < <(list pacman.txt)
+  pac "${pkgs[@]}"
+
+  ensure_paru
+  mapfile -t aur < <(list aur.txt)
+  for p in "${aur[@]}"; do
+    paru -S --needed --noconfirm "$p" || warn "$p failed to install from the AUR (skipped)"
+  done
+}
+
+# ---------------------------------------------------------------- desktop
+step_desktop() {
+  step "DESKTOP: dive.sh shell, lock screen, login screen"
+  export SRCDEST="$HERE/.cache/sources"
+  mkdir -p "$SRCDEST"
+  pac git python
+
+  # Build order matters: later packages depend on earlier ones.
+  local p
+  for p in ttf-onest ttf-advent-pro ttf-chakra-petch dive-wallpaper dive-screenshot dive-lockscreen dive-shell; do
+    say "Building $p"
+    ( cd "$HERE/packages/$p" && makepkg -sicf --noconfirm )
+    rm -rf "$HERE/packages/$p/"{src,pkg} "$HERE/packages/$p/"*.pkg.tar.zst
+  done
+
+  say "Desktop configs for your user"
+  if [[ -e $CFG/niri/config.kdl ]] && ! grep -q 'include "./shell/config.kdl"' "$CFG/niri/config.kdl"; then
+    mv "$CFG/niri" "$CFG/niri.before-dive-$STAMP"
+    note "old niri config moved to $CFG/niri.before-dive-$STAMP"
+  fi
+  mkdir -p "$CFG" "$HOME/Pictures/Wallpapers"
+  [[ -e $CFG/niri/config.kdl ]] || { cp -a /etc/skel/.config/niri "$CFG/"; note "niri config installed"; }
+  [[ -e $CFG/kitty/kitty.conf ]] || { cp -a /etc/skel/.config/kitty "$CFG/"; note "kitty config installed"; }
+
+  say "Services"
+  local svc
+  for svc in NetworkManager bluetooth power-profiles-daemon; do
+    sudo systemctl enable "$svc" >/dev/null 2>&1 && note "$svc on" || note "$svc: not available"
+  done
+  local dm; dm=$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)
+  if [[ -n $dm && $dm != *sddm* ]]; then
+    warn "Turning off $(basename "$dm") so SDDM (the dive.sh login screen) runs instead"
+    sudo systemctl disable "$(basename "$dm")"
+  fi
+  sudo systemctl enable sddm
+}
+
+# ---------------------------------------------------------------- dotfiles
+step_dotfiles() {
+  step "DOTFILES: fish, LazyVim"
+  pac fish fisher fzf fd bat eza zoxide neovim git
+
+  say "fish"
+  mkdir -p "$CFG/fish"
+  if [[ -e $CFG/fish/config.fish ]] && ! cmp -s "$HERE/dotfiles/fish/config.fish" "$CFG/fish/config.fish"; then
+    cp "$CFG/fish/config.fish" "$CFG/fish/config.fish.before-dive-$STAMP"
+    note "old config.fish saved as config.fish.before-dive-$STAMP"
+  fi
+  cp "$HERE/dotfiles/fish/config.fish" "$CFG/fish/config.fish"
+  cp "$HERE/dotfiles/fish/fish_plugins" "$CFG/fish/fish_plugins"
+  fish -c 'fisher update' || warn "fish plugins didn't install; run 'fisher update' in fish later"
+  if [[ $(getent passwd "$USER" | cut -d: -f7) != */fish ]]; then
+    sudo chsh -s /usr/bin/fish "$USER"
+    note "fish is now your default shell"
+  fi
+
+  say "LazyVim"
+  if [[ -e $CFG/nvim ]]; then
+    note "you already have an nvim config; leaving it alone"
+  else
+    git clone --depth 1 https://github.com/LazyVim/starter "$CFG/nvim"
+    rm -rf "$CFG/nvim/.git"
+    note "first time you open nvim it downloads its plugins (takes a minute)"
+  fi
+}
+
+# ---------------------------------------------------------------- grub
+step_grub() {
+  step "GRUB: stock look, Windows in the menu"
+  local g=/etc/default/grub
+  [[ -f $g && -d /boot/grub ]] || { warn "GRUB isn't installed (different bootloader?); skipping"; return; }
+  pac os-prober ntfs-3g
+  [[ -e $g.before-dive ]] || sudo cp "$g" "$g.before-dive"
+
+  set_grub() {  # set_grub KEY VALUE
+    if grep -qE "^#?$1=" "$g"; then
+      sudo sed -i -E "s|^#?$1=.*|$1=$2|" "$g"
+    else
+      echo "$1=$2" | sudo tee -a "$g" >/dev/null
+    fi
+  }
+  set_grub GRUB_DISABLE_OS_PROBER false
+  set_grub GRUB_TIMEOUT 10
+  set_grub GRUB_TIMEOUT_STYLE menu
+  [[ -e /boot/vmlinuz-linux-cachyos ]] && set_grub GRUB_TOP_LEVEL '"/boot/vmlinuz-linux-cachyos"'
+
+  sudo grub-mkconfig -o /boot/grub/grub.cfg
+  if sudo grep -qi "windows" /boot/grub/grub.cfg; then
+    note "Windows found and added to the boot menu"
+  else
+    warn "Windows wasn't found. If it's on another drive, check that drive shows up in 'lsblk', then run: ./dive.sh grub"
+  fi
+}
+
+# ---------------------------------------------------------------- main
+ALL=(base apps desktop dotfiles grub)
+STEPS=("$@")
+(( ${#STEPS[@]} )) || STEPS=("${ALL[@]}")
+for s in "${STEPS[@]}"; do
+  [[ " ${ALL[*]} " == *" $s "* ]] || die "Unknown step '$s'. Steps: ${ALL[*]}"
+done
+
+exec > >(tee -a "$LOG") 2>&1
+printf '%s' "$ACID"; sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; printf '%s\n' "$RST"
+preflight
+for s in "${STEPS[@]}"; do
+  "step_$s"
+done
+
+step "DONE"
+say "Reboot, log in on the dive.sh login screen, and you're in."
+note "Log of everything that happened: $LOG"
+note "Change apps: edit lists/*.txt, then ./dive.sh apps"
+note "Change the look: edit desktop/, then ./dive.sh desktop"

@@ -1,0 +1,6 @@
+# Packages from the AUR (installed with paru).
+# One per line; anything after # is ignored.
+
+vesktop-bin               # Discord client with working screen share on Wayland
+visual-studio-code-bin    # Microsoft's VS Code (extension marketplace works)
+vicinae-bin               # app launcher (Super+Space)

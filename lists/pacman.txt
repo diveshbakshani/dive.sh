@@ -1,0 +1,44 @@
+# Packages from the official Arch + CachyOS repos.
+# One per line; anything after # is ignored. Add or remove freely,
+# then run:  ./dive.sh apps
+
+# Gaming (CachyOS bundles: Steam, Lutris, Heroic, MangoHud, Gamescope, Goverlay + libraries)
+cachyos-gaming-meta
+cachyos-gaming-applications
+proton-cachyos-slr        # CachyOS's Proton build; pick it per game in Steam > Compatibility
+gamemode
+lib32-gamemode
+
+# Apps
+firefox
+spotify-launcher
+nautilus                  # file manager (Super+E)
+gnome-keyring             # saves logins for VS Code, Vesktop, etc.
+xdg-desktop-portal-gnome  # screen sharing in Discord/Vesktop and browsers on niri
+xdg-desktop-portal-gtk
+
+# Shell
+fish
+fisher
+fzf
+fd
+bat
+eza
+zoxide
+ripgrep
+btop
+
+# Neovim + LazyVim needs
+neovim
+lazygit
+nodejs
+npm
+gcc
+make
+unzip
+wl-clipboard
+
+# System
+pacman-contrib
+os-prober
+ntfs-3g
