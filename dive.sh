@@ -137,14 +137,22 @@ build_pkg() {  # build_pkg <dir in packages/>
   export SRCDEST="$HERE/.cache/sources"
   mkdir -p "$SRCDEST"
   say "Building $1"
-  ( cd "$HERE/packages/$1" && makepkg -sicf --noconfirm )
+  ( cd "$HERE/packages/$1" && makepkg -scf --noconfirm )
+  # The sidebar live-reloads its files and can crash if they're swapped
+  # underneath it, so stop it just before installing its package.
+  [[ $1 == dive-shell ]] && stop_shell
+  sudo pacman -U --noconfirm "$HERE/packages/$1/"*.pkg.tar.zst
   rm -rf "$HERE/packages/$1/"{src,pkg} "$HERE/packages/$1/"*.pkg.tar.zst
+}
+
+stop_shell() {
+  pkill -f "qs -c pond-shell" 2>/dev/null || true
+  sleep 1
 }
 
 restart_shell() {  # one clean copy of the sidebar, if we're inside niri
   [[ -n ${NIRI_SOCKET:-} ]] || return 0
-  pkill -f "qs -c pond-shell" 2>/dev/null || true
-  sleep 1
+  stop_shell
   niri msg action spawn -- qs -c pond-shell
   note "sidebar restarted"
 }
