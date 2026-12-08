@@ -36,5 +36,9 @@ if status is-interactive
     # z <part of a folder name> jumps there (learns from where you cd)
     zoxide init fish | source
 
-    # fzf.fish: Ctrl+R history, Ctrl+Alt+F files, Ctrl+Alt+L git log
+    # fzf.fish: Ctrl+R history, Ctrl+Alt+F files, Ctrl+Alt+L git log,
+    # Ctrl+Alt+V variables (moved off Ctrl+V so Ctrl+V pastes like normal)
+    if functions -q fzf_configure_bindings
+        fzf_configure_bindings --variables=\e\cv
+    end
 end
