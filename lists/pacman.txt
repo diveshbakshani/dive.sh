@@ -16,6 +16,7 @@ nautilus                  # file manager (Super+E)
 gnome-keyring             # saves logins for VS Code, Vesktop, etc.
 xdg-desktop-portal-gnome  # screen sharing in Discord/Vesktop and browsers on niri
 xdg-desktop-portal-gtk
+xwayland-satellite        # lets X11 apps (Steam, many games) show up on niri
 
 # Shell
 fish
