@@ -71,14 +71,15 @@ step_base() {
   say "Backup kernel (pick it in GRUB if the main one ever breaks)"
   pac linux-cachyos-lts linux-cachyos-lts-headers || warn "No LTS kernel installed; Arch's stock 'linux' kernel stays as the backup."
 
-  if lspci | grep -qi 'vga.*nvidia\|3d.*nvidia'; then
+  local gpus; gpus=$(lspci)
+  if grep -qiE '(vga|3d).*nvidia' <<<"$gpus"; then
     say "NVIDIA driver (open modules, required for RTX 50 series)"
     pac linux-cachyos-nvidia-open nvidia-utils lib32-nvidia-utils nvidia-settings
     if pacman -Q linux-cachyos-lts >/dev/null 2>&1; then
       pac linux-cachyos-lts-nvidia-open || warn "No NVIDIA modules for the backup kernel; it will boot with the basic driver."
     fi
   fi
-  if lspci | grep -qi 'vga.*amd\|vga.*ati\|display.*amd'; then
+  if grep -qiE '(vga|display).*(amd|ati)' <<<"$gpus"; then
     say "AMD graphics (integrated GPU)"
     pac mesa lib32-mesa vulkan-radeon lib32-vulkan-radeon
   fi
@@ -115,8 +116,9 @@ step_apps() {
   # All in ONE transaction: naming the stable drivers alongside the loaders is
   # what stops pacman from picking mesa-git for their "any driver" dependency.
   local gfx=(mesa lib32-mesa vulkan-icd-loader lib32-vulkan-icd-loader)
-  lspci | grep -qiE '(vga|display).*(amd|ati)' && gfx+=(vulkan-radeon lib32-vulkan-radeon)
-  lspci | grep -qiE '(vga|3d).*nvidia' && gfx+=(nvidia-utils lib32-nvidia-utils)
+  local gpus; gpus=$(lspci)
+  grep -qiE '(vga|display).*(amd|ati)' <<<"$gpus" && gfx+=(vulkan-radeon lib32-vulkan-radeon)
+  grep -qiE '(vga|3d).*nvidia' <<<"$gpus" && gfx+=(nvidia-utils lib32-nvidia-utils)
   pac "${gfx[@]}"
 
   mapfile -t pkgs < <(list pacman.txt)
