@@ -1,0 +1,47 @@
+# dive.sh theme for the Vicinae launcher (Super+Space).
+# Installed as /usr/share/vicinae/themes/pond-north.toml because that is the
+# theme id the shell's Settings > Appearance asks the launcher for.
+
+[meta]
+version = 1
+name = "Dive"
+description = "Acid yellow and violet on black"
+variant = "dark"
+
+[colors.core]
+background = "#0A0A0D"
+foreground = "#F2F0EA"
+secondary_background = "#131218"
+border = "#262136"
+accent = "#E6FF00"
+
+[colors.accents]
+blue = "#9D4EDD"
+green = "#E6FF00"
+magenta = "#C9A3F0"
+orange = "#FF8A3D"
+purple = "#9D4EDD"
+red = "#FF3B30"
+yellow = "#E6FF00"
+cyan = "#7FE7E0"
+
+[colors.syntax]
+keyword = "colors.accents.purple"
+control_flow = "colors.accents.purple"
+function = "colors.accents.yellow"
+type = "colors.accents.cyan"
+constant = "colors.accents.magenta"
+attribute = "colors.accents.cyan"
+preprocessor = "colors.accents.red"
+special = "colors.accents.cyan"
+heading = "colors.accents.yellow"
+emphasis = "colors.accents.magenta"
+link = "colors.accents.cyan"
+link_target = "colors.accents.purple"
+
+[colors.list.item.selection]
+background = "#2A1640"
+secondary_background = "#1E1430"
+
+[colors.grid.item]
+background = "#131218"
