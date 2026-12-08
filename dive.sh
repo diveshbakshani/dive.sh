@@ -108,6 +108,18 @@ ensure_paru() {
 step_apps() {
   step "APPS: gaming, apps, shell tools"
   grep -q '^\[cachyos' /etc/pacman.conf || die "Run './dive.sh base' first (gaming packages come from CachyOS)."
+  # Stable graphics drivers first. Otherwise the gaming bundles' "any OpenGL /
+  # Vulkan driver" dependencies can resolve to CachyOS's mesa-git, which
+  # conflicts with the stable mesa and stops the install.
+  say "Graphics drivers (stable builds)"
+  pac mesa lib32-mesa vulkan-icd-loader lib32-vulkan-icd-loader
+  if lspci | grep -qiE '(vga|display).*(amd|ati)'; then
+    pac vulkan-radeon lib32-vulkan-radeon
+  fi
+  if lspci | grep -qiE '(vga|3d).*nvidia'; then
+    pac nvidia-utils lib32-nvidia-utils
+  fi
+
   mapfile -t pkgs < <(list pacman.txt)
   pac "${pkgs[@]}"
 
