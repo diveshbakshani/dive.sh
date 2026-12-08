@@ -13,7 +13,8 @@
 #   ./dive.sh <step>...  only some steps, e.g.  ./dive.sh desktop
 #
 # Steps: base  apps  desktop  dotfiles  grub
-#        shell   (rebuild just the sidebar after a theme tweak)
+#        shell        (rebuild just the sidebar after a theme tweak)
+#        pond-update  (move to Pond's newest version and rebuild)
 # Safe to re-run: every step skips what's already done.
 
 set -euo pipefail
@@ -203,6 +204,21 @@ step_shell() {
   restart_shell
 }
 
+# Move to Pond's newest version (if dive.sh's patches still fit) and rebuild
+step_pond_update() {
+  step "POND UPDATE: newest Pond, with your dive.sh changes"
+  local code=0
+  "$HERE/scripts/pond-update.sh" || code=$?
+  case $code in
+    0)  step_desktop
+        say "Updated. To save this in your repo:"
+        note "cd $HERE && git commit -am 'Update Pond' && git push" ;;
+    10) note "Nothing to update." ;;
+    20) warn "Pond changed something a dive.sh patch relies on; nothing was changed. See the FAILED line above." ;;
+    *)  die "The update check failed (exit $code)." ;;
+  esac
+}
+
 step_desktop() {
   step "DESKTOP: dive.sh shell, lock screen, login screen"
   pac git python
@@ -364,7 +380,7 @@ HOOK
 
 # ---------------------------------------------------------------- main
 ALL=(base apps desktop dotfiles grub)
-EXTRA=(shell)  # not part of a full run
+EXTRA=(shell pond-update)  # not part of a full run
 STEPS=("$@")
 (( ${#STEPS[@]} )) || STEPS=("${ALL[@]}")
 for s in "${STEPS[@]}"; do
@@ -375,7 +391,7 @@ exec > >(tee -a "$LOG") 2>&1
 printf '%s' "$ACID"; sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; printf '%s\n' "$RST"
 preflight
 for s in "${STEPS[@]}"; do
-  "step_$s"
+  "step_${s//-/_}"
 done
 
 step "DONE"
