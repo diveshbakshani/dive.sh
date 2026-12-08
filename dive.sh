@@ -40,9 +40,25 @@ preflight() {
   [[ $EUID -ne 0 ]] || die "Run as your normal user, not root. It asks for sudo itself."
   [[ -f /etc/arch-release ]] || die "This is for Arch Linux."
   ping -c1 -W3 archlinux.org >/dev/null 2>&1 || die "No internet connection."
-  say "This will ask for your password once, then keep sudo alive while it works."
+  say "This asks for your password once."
   sudo -v
   ( while true; do sudo -n true; sleep 50; kill -0 "$$" 2>/dev/null || exit; done ) 2>/dev/null &
+
+  # Package builds call `sudo pacman` many times, and sudo's remembered
+  # password doesn't reliably carry over to them. For the length of this run
+  # only, let pacman run without asking again; the rule is deleted on exit
+  # (also on errors and Ctrl+C), and a leftover from a crash is cleared first.
+  SUDO_RULE=/etc/sudoers.d/90-dive-sh-running
+  sudo rm -f "$SUDO_RULE"
+  local staged; staged=$(sudo mktemp /etc/sudoers.d/.dive-sh.XXXXXX)
+  echo "$USER ALL=(root) NOPASSWD: /usr/bin/pacman, /usr/bin/rm -f $SUDO_RULE" | sudo tee "$staged" >/dev/null
+  if sudo visudo -cqf "$staged"; then
+    sudo chmod 0440 "$staged" && sudo mv "$staged" "$SUDO_RULE"
+    trap 'sudo rm -f "$SUDO_RULE"' EXIT
+    trap 'exit 130' INT TERM
+  else
+    sudo rm -f "$staged"
+  fi
 }
 
 # ---------------------------------------------------------------- base
