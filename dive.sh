@@ -202,6 +202,18 @@ step_grub() {
   set_grub GRUB_DISABLE_OS_PROBER false
   set_grub GRUB_TIMEOUT 10
   set_grub GRUB_TIMEOUT_STYLE menu
+
+  # Boot whatever you picked last time (Arch or Windows). GRUB can only save
+  # that choice when /boot/grub isn't on btrfs, so check first.
+  if [[ $(findmnt -no FSTYPE --target /boot/grub) == btrfs ]]; then
+    warn "/boot is on btrfs, where GRUB can't remember the last choice; it will default to Arch"
+    set_grub GRUB_DEFAULT 0
+    set_grub GRUB_SAVEDEFAULT false
+  else
+    set_grub GRUB_DEFAULT saved
+    set_grub GRUB_SAVEDEFAULT true
+    note "GRUB will boot whatever you picked last time"
+  fi
   [[ -e /boot/vmlinuz-linux-cachyos ]] && set_grub GRUB_TOP_LEVEL '"/boot/vmlinuz-linux-cachyos"'
 
   sudo grub-mkconfig -o /boot/grub/grub.cfg

@@ -16,7 +16,7 @@ My Arch Linux setup in one script: install plain Arch, run `./dive.sh`, reboot.
 | **Shell** | fish (autosuggestions, autopair, Pure prompt, fzf history/file search, zoxide, `done` notifications), eza, bat |
 | **Editor** | Neovim with LazyVim |
 | **Desktop** | niri scrolling tiling + a restyled build of [Pond](https://butterfly.so/pond)'s shell: sidebar with workspace minimap, settings, notifications, lock screen, login screen, launcher (Vicinae), kitty and fastfetch themes |
-| **Boot** | Stock GRUB, Windows added to the menu, 10 s timeout |
+| **Boot** | Stock GRUB, Windows added to the menu, remembers your last choice, 10 s timeout |
 
 ## Quick start
 
