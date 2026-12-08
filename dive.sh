@@ -112,13 +112,12 @@ step_apps() {
   # Vulkan driver" dependencies can resolve to CachyOS's mesa-git, which
   # conflicts with the stable mesa and stops the install.
   say "Graphics drivers (stable builds)"
-  pac mesa lib32-mesa vulkan-icd-loader lib32-vulkan-icd-loader
-  if lspci | grep -qiE '(vga|display).*(amd|ati)'; then
-    pac vulkan-radeon lib32-vulkan-radeon
-  fi
-  if lspci | grep -qiE '(vga|3d).*nvidia'; then
-    pac nvidia-utils lib32-nvidia-utils
-  fi
+  # All in ONE transaction: naming the stable drivers alongside the loaders is
+  # what stops pacman from picking mesa-git for their "any driver" dependency.
+  local gfx=(mesa lib32-mesa vulkan-icd-loader lib32-vulkan-icd-loader)
+  lspci | grep -qiE '(vga|display).*(amd|ati)' && gfx+=(vulkan-radeon lib32-vulkan-radeon)
+  lspci | grep -qiE '(vga|3d).*nvidia' && gfx+=(nvidia-utils lib32-nvidia-utils)
+  pac "${gfx[@]}"
 
   mapfile -t pkgs < <(list pacman.txt)
   pac "${pkgs[@]}"
