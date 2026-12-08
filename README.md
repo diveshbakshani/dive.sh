@@ -24,8 +24,8 @@ On a fresh Arch install (see [INSTALL.md](INSTALL.md) for the whole walkthrough,
 
 ```bash
 sudo pacman -S --needed git
-git clone https://github.com/diveshbakshani/dives.sh
-cd dives.sh
+git clone https://github.com/diveshbakshani/dive.sh
+cd dive.sh
 ./dive.sh
 ```
 

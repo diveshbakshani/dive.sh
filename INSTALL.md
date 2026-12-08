@@ -56,8 +56,8 @@ Install, then reboot and remove the USB. You'll land on a black text login: that
 Log in with your user, then:
 
 ```bash
-git clone https://github.com/diveshbakshani/dives.sh
-cd dives.sh
+git clone https://github.com/diveshbakshani/dive.sh
+cd dive.sh
 ./dive.sh
 ```
 
