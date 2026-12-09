@@ -183,6 +183,12 @@ def patch_shell(src):
             '    Settings.Field {\n      objectName: "systemKeyboard"',
             "Fonts & colors row in System settings")
 
+    # Keybind cheat sheet (Super+/)
+    install(OVERLAY / "shell" / "Cheatsheet.qml", shell / "Cheatsheet.qml", "Keybind cheat sheet")
+    install(OVERLAY / "shell" / "settings" / "cheatsheet.py", shell / "settings" / "system" / "cheatsheet.py",
+            "Cheat sheet reads your niri keybinds")
+    replace(shell / "shell.qml", "  IdleFade {}\n", "  IdleFade {}\n  Cheatsheet {}\n", "Cheat sheet added to the shell")
+
     # Violet notifications: their own surface and border (other panels unchanged)
     card = shell / "notifications" / "Card.qml"
     replace(card, ': root.panelRow && Shell.Theme.translucent ? "transparent" : Shell.PanelStyle.panelSurface',
@@ -247,6 +253,16 @@ def patch_config(src):
             "Terminal mostly solid")
     replace(cfg / "niri" / "cfg" / "rules.kdl", "geometry-corner-radius 12", "geometry-corner-radius 0",
             "Square window corners")
+    shell_binds = cfg / "niri" / "shell" / "config.kdl"
+    text = shell_binds.read_text() if shell_binds.exists() else ""
+    m = re.search(r'^( *)Mod\+Comma .*$', text, re.M)
+    if m:
+        bind = (f'{m.group(1)}{"Mod+Slash":<36}repeat=false hotkey-overlay-title="Show Keybinds" '
+                '{ spawn "qs" "-c" "pond-shell" "ipc" "call" "keybinds" "toggle"; }')
+        shell_binds.write_text(text[:m.end()] + "\n" + bind + text[m.end():])
+        ok("Super+/ opens the keybind cheat sheet")
+    else:
+        failed("Keybind for the cheat sheet: Mod+Comma line not found in niri shell config")
     layout = cfg / "niri" / "shell" / "layout.kdl"
     text = layout.read_text() if layout.exists() else ""
     m = re.search(r"focus-ring \{.*?\}", text, re.S)
