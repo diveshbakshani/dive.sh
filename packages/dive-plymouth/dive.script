@@ -1,0 +1,135 @@
+# dive.sh boot splash: the d_ emblem fills in dot by dot, in random order,
+# then holds and starts again, for as long as the system takes to boot.
+
+Window.SetBackgroundTopColor(0.039, 0.039, 0.051);
+Window.SetBackgroundBottomColor(0.039, 0.039, 0.051);
+
+off_image = Image("off.png");
+on_image  = Image("on.png");
+hot_image = Image("hot.png");
+
+ROWS = 13;
+COLS = 11;
+COUNT = 57;
+PITCH = 24;            # 18px tile + 6px gap
+FILL_TIME = 1.6;       # seconds to light every dot
+HOLD_TIME = 0.7;       # seconds fully lit before starting over
+
+row[0] = 0; col[0] = 8;
+row[1] = 0; col[1] = 9;
+row[2] = 1; col[2] = 8;
+row[3] = 1; col[3] = 9;
+row[4] = 2; col[4] = 8;
+row[5] = 2; col[5] = 9;
+row[6] = 3; col[6] = 2;
+row[7] = 3; col[7] = 3;
+row[8] = 3; col[8] = 4;
+row[9] = 3; col[9] = 5;
+row[10] = 3; col[10] = 6;
+row[11] = 3; col[11] = 7;
+row[12] = 3; col[12] = 8;
+row[13] = 3; col[13] = 9;
+row[14] = 4; col[14] = 1;
+row[15] = 4; col[15] = 2;
+row[16] = 4; col[16] = 8;
+row[17] = 4; col[17] = 9;
+row[18] = 5; col[18] = 0;
+row[19] = 5; col[19] = 1;
+row[20] = 5; col[20] = 8;
+row[21] = 5; col[21] = 9;
+row[22] = 6; col[22] = 0;
+row[23] = 6; col[23] = 1;
+row[24] = 6; col[24] = 8;
+row[25] = 6; col[25] = 9;
+row[26] = 7; col[26] = 0;
+row[27] = 7; col[27] = 1;
+row[28] = 7; col[28] = 8;
+row[29] = 7; col[29] = 9;
+row[30] = 8; col[30] = 0;
+row[31] = 8; col[31] = 1;
+row[32] = 8; col[32] = 8;
+row[33] = 8; col[33] = 9;
+row[34] = 9; col[34] = 1;
+row[35] = 9; col[35] = 2;
+row[36] = 9; col[36] = 8;
+row[37] = 9; col[37] = 9;
+row[38] = 10; col[38] = 2;
+row[39] = 10; col[39] = 3;
+row[40] = 10; col[40] = 4;
+row[41] = 10; col[41] = 5;
+row[42] = 10; col[42] = 6;
+row[43] = 10; col[43] = 7;
+row[44] = 10; col[44] = 8;
+row[45] = 10; col[45] = 9;
+row[46] = 12; col[46] = 0;
+row[47] = 12; col[47] = 1;
+row[48] = 12; col[48] = 2;
+row[49] = 12; col[49] = 3;
+row[50] = 12; col[50] = 4;
+row[51] = 12; col[51] = 5;
+row[52] = 12; col[52] = 6;
+row[53] = 12; col[53] = 7;
+row[54] = 12; col[54] = 8;
+row[55] = 12; col[55] = 9;
+row[56] = 12; col[56] = 10;
+
+origin_x = Window.GetX() + Window.GetWidth() / 2 - (COLS * PITCH) / 2;
+origin_y = Window.GetY() + Window.GetHeight() / 2 - (ROWS * PITCH) / 2 - 20;
+
+# Grid of unlit dots behind the whole emblem area
+index = 0;
+for (r = 0; r < ROWS; r++) {
+  for (c = 0; c < COLS; c++) {
+    back[index] = Sprite(off_image);
+    back[index].SetPosition(origin_x + c * PITCH, origin_y + r * PITCH, 1);
+    index++;
+  }
+}
+
+# Lit dots for the emblem, each with a random moment it lights up
+for (i = 0; i < COUNT; i++) {
+  lit[i] = Sprite(on_image);
+  lit[i].SetPosition(origin_x + col[i] * PITCH, origin_y + row[i] * PITCH, 2);
+  lit[i].SetOpacity(0);
+  flash[i] = Sprite(hot_image);
+  flash[i].SetPosition(origin_x + col[i] * PITCH, origin_y + row[i] * PITCH, 3);
+  flash[i].SetOpacity(0);
+  when[i] = Math.Random() * FILL_TIME;
+}
+
+label = Sprite(Image.Text("dive.sh", 0.62, 0.31, 0.87));
+label.SetPosition(Window.GetX() + Window.GetWidth() / 2 - label.GetImage().GetWidth() / 2,
+                  origin_y + ROWS * PITCH + 24, 4);
+
+clock = 0;
+fun refresh_callback () {
+  clock += 1 / 50;
+  t = clock % (FILL_TIME + HOLD_TIME);
+  for (i = 0; i < COUNT; i++) {
+    if (t >= when[i]) {
+      lit[i].SetOpacity(1);
+      if (t - when[i] < 0.12) flash[i].SetOpacity(1);
+      else flash[i].SetOpacity(0);
+    }
+    else {
+      lit[i].SetOpacity(0);
+      flash[i].SetOpacity(0);
+    }
+  }
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# Password prompt (only used if the disk is encrypted)
+fun display_password_callback (prompt, bullets) {
+  text = prompt + "  ";
+  for (b = 0; b < bullets; b++) text += "*";
+  prompt_sprite = Sprite(Image.Text(text, 0.95, 0.94, 0.92));
+  prompt_sprite.SetPosition(Window.GetX() + Window.GetWidth() / 2 - prompt_sprite.GetImage().GetWidth() / 2,
+                            origin_y + ROWS * PITCH + 60, 5);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback () {
+  prompt_sprite = Sprite();
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);

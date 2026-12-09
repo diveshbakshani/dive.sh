@@ -17,7 +17,8 @@ My Arch Linux setup in one script: install plain Arch, run `./dive.sh`, reboot.
 | **Shell** | fish (autosuggestions, autopair, Pure prompt, fzf history/file search, zoxide, `done` notifications), eza, bat |
 | **Editor** | Neovim with LazyVim |
 | **Desktop** | niri scrolling tiling + a restyled build of [Pond](https://butterfly.so/pond)'s shell: sidebar with workspace minimap, settings, notifications, lock screen, login screen, launcher (Vicinae), kitty and fastfetch themes |
-| **Boot** | Stock GRUB, Windows added to the menu, remembers your last choice, 10 s timeout |
+| **Boot** | Stock GRUB with Windows in the menu (remembers your last choice), and a boot splash where the d_ emblem fills in dot by dot |
+| **Look settings** | Settings → System → **Fonts & colors**: headings font, text font, main and second color, applied live |
 
 ## Quick start
 
@@ -37,12 +38,13 @@ Takes a while (it compiles the desktop). Then reboot.
 | To change… | Edit | Then run |
 |---|---|---|
 | Apps | `lists/pacman.txt`, `lists/aur.txt` | `./dive.sh apps` |
+| Fonts and the two theme colors | Settings → System → Fonts & colors (no rebuild needed) | — |
 | Sidebar / settings look | `desktop/shell/` | `./dive.sh shell` (rebuilds and restarts just the sidebar) |
 | Lock / login screen | `desktop/lockscreen/Theme.qml` | `./dive.sh lockscreen` |
 | Terminal / launcher / fastfetch | `desktop/config/` | `./dive.sh shell` |
 | fish | `dotfiles/fish/` | `./dive.sh dotfiles` |
 
-Steps can be run on their own or together: `base`, `apps`, `desktop`, `dotfiles`, `grub`. Extras: `shell` (rebuild just the sidebar), `lockscreen` (just the lock screen) and `pond-update`.
+Steps can be run on their own or together: `base`, `apps`, `desktop`, `dotfiles`, `grub`, `splash`. Extras: `shell` (rebuild just the sidebar), `lockscreen` (just the lock screen) and `pond-update`.
 
 ## How the desktop works
 

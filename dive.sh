@@ -12,7 +12,7 @@
 #   ./dive.sh            everything, in order
 #   ./dive.sh <step>...  only some steps, e.g.  ./dive.sh desktop
 #
-# Steps: base  apps  desktop  dotfiles  grub
+# Steps: base  apps  desktop  dotfiles  grub  splash
 #        shell        (rebuild just the sidebar after a theme tweak)
 #        lockscreen   (rebuild just the lock/login screen)
 #        pond-update  (move to Pond's newest version and rebuild)
@@ -26,7 +26,49 @@ CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 ACID=$'\e[38;2;230;255;0m'; VIOLET=$'\e[38;2;157;78;221m'; DIM=$'\e[2m'; BOLD=$'\e[1m'; RST=$'\e[0m'
 
-step() { printf '\n%s██ %s%s%s\n' "$ACID" "$BOLD" "$*" "$RST"; }
+STEP_NUM=0; STEP_TOTAL=0
+# Step header with a dot progress bar: ■■■□□ 3/5  APPS
+step() {
+  local bar="" i
+  (( STEP_NUM += 1 ))
+  (( STEP_NUM > STEP_TOTAL )) && STEP_TOTAL=$STEP_NUM
+  for ((i = 1; i <= STEP_TOTAL; i++)); do
+    if (( i <= STEP_NUM )); then bar+="${ACID}■"; else bar+="${VIOLET}□"; fi
+  done
+  printf '\n%s %s%d/%d  %s%s%s\n' "$bar" "$DIM" "$STEP_NUM" "$STEP_TOTAL" "$RST$BOLD" "$*" "$RST"
+}
+
+# The d_ emblem filling in dot by dot, like the boot splash. Drawn straight
+# to the terminal (not the log), and only when there is a terminal.
+EMBLEM=("........##." "........##." "........##." "..########." ".##.....##." "##......##." "##......##."
+        "##......##." "##......##." ".##.....##." "..########." "..........." "###########")
+d_loader() {
+  { : >/dev/tty; } 2>/dev/null || return 0
+  local rows=${#EMBLEM[@]} cols=${#EMBLEM[0]} r c i line cells=()
+  local dim=$'\e[38;2;42;31;66m'
+  for ((r = 0; r < rows; r++)); do
+    for ((c = 0; c < cols; c++)); do [[ ${EMBLEM[r]:c:1} == "#" ]] && cells+=("$r,$c"); done
+  done
+  mapfile -t cells < <(printf '%s\n' "${cells[@]}" | shuf)
+  local -A on=()
+  {
+    printf '\e[?25l'
+    for ((r = 0; r < rows; r++)); do printf '\n'; done
+    for ((i = 0; i <= ${#cells[@]}; i++)); do
+      (( i > 0 )) && on[${cells[i-1]}]=1
+      printf '\e[%dA' "$rows"
+      for ((r = 0; r < rows; r++)); do
+        line="  "
+        for ((c = 0; c < cols; c++)); do
+          if [[ -n ${on[$r,$c]:-} ]]; then line+="${ACID}██"; else line+="${dim}██"; fi
+        done
+        printf '%s%s\e[K\n' "$line" "$RST"
+      done
+      sleep 0.015
+    done
+    printf '\n  %sdive.sh%s %s// %s%s\n\e[?25h' "$VIOLET" "$RST" "$DIM" "$*" "$RST"
+  } >/dev/tty
+}
 say()  { printf '%s//%s %s\n' "$VIOLET" "$RST" "$*"; }
 note() { printf '   %s%s%s\n' "$DIM" "$*" "$RST"; }
 warn() { printf '   %s!%s %s\n' "$VIOLET" "$RST" "$*"; }
@@ -394,8 +436,39 @@ HOOK
   fi
 }
 
+# ---------------------------------------------------------------- splash
+# Boot splash: Plymouth with the d_ dot-fill theme
+step_splash() {
+  step "BOOT SPLASH: d_ dot-fill animation"
+  pac plymouth
+  build_pkg dive-plymouth
+
+  local conf=/etc/mkinitcpio.conf
+  if grep -qE '^HOOKS=.*\bplymouth\b' "$conf" || grep -qsE '^HOOKS=.*\bplymouth\b' /etc/mkinitcpio.conf.d/*.conf; then
+    note "Plymouth already in the boot image"
+  elif grep -qsE '^HOOKS=' /etc/mkinitcpio.conf.d/*.conf; then
+    warn "Your boot image hooks are set in /etc/mkinitcpio.conf.d; add 'plymouth' after 'systemd' (or 'udev') there, then run ./dive.sh splash again"
+    return
+  elif grep -qE '^HOOKS=.*\bsystemd\b' "$conf"; then
+    sudo sed -i -E '/^HOOKS=/ s/\bsystemd\b/systemd plymouth/' "$conf"
+  else
+    sudo sed -i -E '/^HOOKS=/ s/\budev\b/udev plymouth/' "$conf"
+  fi
+
+  local g=/etc/default/grub
+  if [[ -f $g ]] && ! grep -qE '^GRUB_CMDLINE_LINUX_DEFAULT=.*\bsplash\b' "$g"; then
+    sudo sed -i -E 's/^(GRUB_CMDLINE_LINUX_DEFAULT=")/\1splash /' "$g"
+    grep -qE '^GRUB_CMDLINE_LINUX_DEFAULT=.*\bquiet\b' "$g" || sudo sed -i -E 's/^(GRUB_CMDLINE_LINUX_DEFAULT=")/\1quiet /' "$g"
+  fi
+
+  say "Rebuilding the boot image with the splash (takes a minute)"
+  sudo plymouth-set-default-theme -R dive
+  [[ -f $g ]] && sudo grub-mkconfig -o /boot/grub/grub.cfg >/dev/null
+  note "Reboot to see it. Press Esc during boot to see the boot messages instead."
+}
+
 # ---------------------------------------------------------------- main
-ALL=(base apps desktop dotfiles grub)
+ALL=(base apps desktop dotfiles grub splash)
 EXTRA=(shell lockscreen pond-update)  # not part of a full run
 STEPS=("$@")
 (( ${#STEPS[@]} )) || STEPS=("${ALL[@]}")
@@ -404,13 +477,15 @@ for s in "${STEPS[@]}"; do
 done
 
 exec > >(tee -a "$LOG") 2>&1
-printf '%s' "$ACID"; sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; printf '%s\n' "$RST"
+STEP_TOTAL=${#STEPS[@]}
+d_loader "${STEPS[*]}"
+echo "dive.sh: ${STEPS[*]} ($(date))"
 preflight
 for s in "${STEPS[@]}"; do
   "step_${s//-/_}"
 done
 
-step "DONE"
+printf '\n%s██ %sDONE%s\n' "$ACID" "$BOLD" "$RST"
 say "Reboot, log in on the dive.sh login screen, and you're in."
 note "Log of everything that happened: $LOG"
 note "Change apps: edit lists/*.txt, then ./dive.sh apps"

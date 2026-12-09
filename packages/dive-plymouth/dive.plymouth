@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=dive.sh
+Description=The d_ emblem filling in dot by dot
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/dive
+ScriptFile=/usr/share/plymouth/themes/dive/dive.script

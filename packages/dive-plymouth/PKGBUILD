@@ -1,0 +1,15 @@
+pkgname=dive-plymouth
+pkgver=1.0
+pkgrel=1
+pkgdesc='dive.sh boot splash: the d_ emblem filling in dot by dot'
+arch=('any')
+url='https://github.com/diveshbakshani/dive.sh'
+license=('MIT')
+depends=('plymouth')
+source=('dive.plymouth' 'dive.script' 'off.png' 'on.png' 'hot.png')
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm644 "$srcdir"/{dive.plymouth,dive.script,off.png,on.png,hot.png} \
+    -t "$pkgdir/usr/share/plymouth/themes/dive"
+}
