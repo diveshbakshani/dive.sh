@@ -239,7 +239,7 @@ step_desktop() {
 
   # Build order matters: later packages depend on earlier ones.
   local p
-  for p in ttf-onest ttf-advent-pro ttf-chakra-petch dive-wallpaper dive-screenshot dive-lockscreen dive-shell; do
+  for p in ttf-onest ttf-advent-pro ttf-chakra-petch ttf-dive-fonts dive-wallpaper dive-screenshot dive-lockscreen dive-shell; do
     build_pkg "$p"
   done
   restart_shell
@@ -249,7 +249,9 @@ step_desktop() {
     mv "$CFG/niri" "$CFG/niri.before-dive-$STAMP"
     note "old niri config moved to $CFG/niri.before-dive-$STAMP"
   fi
-  mkdir -p "$CFG" "$HOME/Pictures/Wallpapers"
+  mkdir -p "$CFG" "$HOME/Pictures/Wallpapers" "$CFG/dive"
+  # Fonts & colors settings (Settings > System > Fonts & colors edits this)
+  [[ -e $CFG/dive/look.json ]] || printf '{\n  "displayFont": "Chakra Petch",\n  "textFont": "Oxanium",\n  "accent": "#e6ff00",\n  "secondary": "#9d4edd"\n}\n' > "$CFG/dive/look.json"
   [[ -e $CFG/niri/config.kdl ]] || { cp -a /etc/skel/.config/niri "$CFG/"; note "niri config installed"; }
   [[ -e $CFG/kitty/kitty.conf ]] || { cp -a /etc/skel/.config/kitty "$CFG/"; note "kitty config installed"; }
 

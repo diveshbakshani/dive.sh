@@ -154,9 +154,43 @@ def patch_shell(src):
     # Square on/off switch (Pond's rolling round knob breaks when squared)
     install(OVERLAY / "shell" / "Toggle.qml", shell / "Toggle.qml", "Square on/off switch")
 
-    # Fonts
-    replace(shell / "Theme.qml", 'titleFontFamily: "Pond Gramercy"', 'titleFontFamily: "Chakra Petch"',
-            "Title font: Chakra Petch")
+    # Fonts and colours come from Settings > System > Fonts & colors
+    install(OVERLAY / "shell" / "DiveLook.qml", shell / "DiveLook.qml", "Look settings (fonts and colours)")
+    replace(shell / "Theme.qml", 'readonly property string fontFamily: "Onest"',
+            'readonly property string fontFamily: DiveLook.textFont', "Text font follows look settings")
+    replace(shell / "Theme.qml", 'readonly property string titleFontFamily: "Pond Gramercy"',
+            'readonly property string titleFontFamily: DiveLook.displayFont', "Headings font follows look settings")
+
+    # Settings > System > Fonts & colors page
+    install(OVERLAY / "shell" / "settings" / "LookPage.qml", shell / "settings" / "system" / "Look.qml",
+            "Fonts & colors settings page")
+    replace(shell / "settings" / "State.qml", '"password", "lock", "keyboard"', '"password", "lock", "look", "keyboard"',
+            "Fonts & colors page registered")
+    window = shell / "settings" / "Window.qml"
+    replace(window, "lock: lockPage, keyboard: keyboardPage", "lock: lockPage, look: lookPage, keyboard: keyboardPage",
+            "Fonts & colors page routed")
+    replace(window, "  Component {\n    id: keyboardPage",
+            "  Component {\n    id: lookPage\n    System.Look {\n"
+            "      availableHeight: Math.max(200, root.height - 70)\n"
+            "      scale: Math.min(1, (root.width - 60) / implicitWidth)\n    }\n  }\n"
+            "  Component {\n    id: keyboardPage",
+            "Fonts & colors page created")
+    replace(shell / "settings" / "system" / "Panel.qml",
+            '    Settings.Field {\n      objectName: "systemKeyboard"',
+            '    Settings.Field {\n      objectName: "systemLook"\n      width: parent.width; navigation: true\n'
+            '      title: "Fonts & colors"; value: Shell.DiveLook.textFont\n'
+            '      onClicked: Settings.State.openPage("look")\n    }\n'
+            '    Settings.Field {\n      objectName: "systemKeyboard"',
+            "Fonts & colors row in System settings")
+
+    # Violet notifications: their own surface and border (other panels unchanged)
+    card = shell / "notifications" / "Card.qml"
+    replace(card, ': root.panelRow && Shell.Theme.translucent ? "transparent" : Shell.PanelStyle.panelSurface',
+            ': root.panelRow && Shell.Theme.translucent ? "transparent" : Shell.DiveLook.notificationSurface',
+            "Notifications: violet surface")
+    replace(card, "    color: root.inlinePreview\n", "    border.width: root.inlinePreview ? 0 : 1\n"
+            "    border.color: Shell.DiveLook.notificationBorder\n    color: root.inlinePreview\n",
+            "Notifications: violet border")
 
     # Manual and Butterfly branding
     replace(shell / "settings" / "State.qml", '"information", "manual",', '"information", /* manual removed */',

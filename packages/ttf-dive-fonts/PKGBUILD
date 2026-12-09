@@ -1,0 +1,56 @@
+pkgname=ttf-dive-fonts
+pkgver=1.0
+pkgrel=1
+pkgdesc='Extra fonts for the dive.sh Fonts & colors settings: Oxanium, Rajdhani, Saira SemiCondensed, Space Mono, Martian Mono'
+arch=('any')
+url='https://fonts.google.com'
+license=('OFL-1.1')
+
+_commit=1179807583d55291a13604e30b6affd988d08bb4
+_src="https://raw.githubusercontent.com/google/fonts/$_commit/ofl"
+source=(
+  "Oxanium[wght].ttf::$_src/oxanium/Oxanium%5Bwght%5D.ttf"
+  "Oxanium-OFL.txt::$_src/oxanium/OFL.txt"
+  "Rajdhani-Regular.ttf::$_src/rajdhani/Rajdhani-Regular.ttf"
+  "Rajdhani-Medium.ttf::$_src/rajdhani/Rajdhani-Medium.ttf"
+  "Rajdhani-SemiBold.ttf::$_src/rajdhani/Rajdhani-SemiBold.ttf"
+  "Rajdhani-Bold.ttf::$_src/rajdhani/Rajdhani-Bold.ttf"
+  "Rajdhani-OFL.txt::$_src/rajdhani/OFL.txt"
+  "SairaSemiCondensed-Regular.ttf::$_src/sairasemicondensed/SairaSemiCondensed-Regular.ttf"
+  "SairaSemiCondensed-Medium.ttf::$_src/sairasemicondensed/SairaSemiCondensed-Medium.ttf"
+  "SairaSemiCondensed-SemiBold.ttf::$_src/sairasemicondensed/SairaSemiCondensed-SemiBold.ttf"
+  "SairaSemiCondensed-Bold.ttf::$_src/sairasemicondensed/SairaSemiCondensed-Bold.ttf"
+  "SairaSemiCondensed-OFL.txt::$_src/sairasemicondensed/OFL.txt"
+  "SpaceMono-Regular.ttf::$_src/spacemono/SpaceMono-Regular.ttf"
+  "SpaceMono-Bold.ttf::$_src/spacemono/SpaceMono-Bold.ttf"
+  "SpaceMono-OFL.txt::$_src/spacemono/OFL.txt"
+  "MartianMono[wdth,wght].ttf::$_src/martianmono/MartianMono%5Bwdth,wght%5D.ttf"
+  "MartianMono-OFL.txt::$_src/martianmono/OFL.txt"
+)
+sha256sums=(
+  '2ce01d946e1e1ffc8d7eecfffbda8623bedd63eaf811a20488c4b69af45babb0'
+  'fe17c0f2581d71b4e1ea7e636e7f4877c29223e11bb1dd1a871e8c3f2a86336b'
+  '6e1fc228a8318251a6e569502ec57bac1e4656c582f92f59ccecc4688e039b98'
+  '12ff7dcfe4c206e3875ac53b1762eab57de6a2fa7f5a86c26b97b88d6591eac2'
+  '94bbd25a18ca665999feb05a537de9fd2b860dcfb78bbe9ca00270825bf235da'
+  '691470dd3286a14e9677940d0bf75796179841ba5215cbda1a2c8910a3226afd'
+  'f62ef357d3a1c3d27edd35a6e1ba350e8a8d13499797964eeadefbf0b3b15d1f'
+  '9dad0fea2405ebc740092a0ca34e350ac235c0a040095068e0054b337520f93a'
+  'bd886bd6f632b4906a4f469c81ccb37b1f0d68d4c175bef7277c8addb86cff2d'
+  'f7a32aded607fb364a940ca08b4dbe514346b4fbfa6bb1777c71edf6d7f0fe56'
+  '2ab7a35f798e149db1908ddae844024bcb975bdccbfc81dbac3429d0f6270b14'
+  '0e2ccc5da1dd979f08ba82bca2fb61592506a1e58d3cbfc26d904f0db71bd812'
+  '95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18'
+  '405e73d41afb7e5906efce206a326af5c956f38e255f35421c260e861e599c59'
+  '8e4ee42b2553e1e01504e61cb0d46d148cd8c9e5eacaa3622a7df2d4f2955b9f'
+  'c3467843ec1c2574b05fbcfd7147c7bfbcf63ddca8fc2bcb9d117f1bfb1b22e7'
+  'ddafd2c3f37ef1d83ef284ca63e159befd3820850c5e9eded14ca52eee92c256'
+)
+
+package() {
+  install -Dm644 "$srcdir"/*.ttf -t "$pkgdir/usr/share/fonts/TTF"
+  local f
+  for f in Oxanium Rajdhani SairaSemiCondensed SpaceMono MartianMono; do
+    install -Dm644 "$srcdir/$f-OFL.txt" "$pkgdir/usr/share/licenses/$pkgname/$f-OFL.txt"
+  done
+}

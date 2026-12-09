@@ -1,4 +1,5 @@
 import QtQuick
+import ".." as Shell
 
 // dive.sh theme for the shell (sidebar, settings, notifications, menus).
 // It occupies the "north" theme slot, is the default, and is labelled
@@ -12,8 +13,8 @@ Unthemed {
   readonly property color slate: "#131218"     // panels and tiles
   readonly property color edge: "#262136"      // hairline borders
   readonly property color bone: "#F2F0EA"      // text
-  readonly property color acid: "#E6FF00"      // primary accent: active things
-  readonly property color violet: "#9D4EDD"    // secondary accent: hover, telemetry
+  readonly property color acid: Shell.DiveLook.accent        // main color: active things (Settings > System > Fonts & colors)
+  readonly property color violet: Shell.DiveLook.secondary   // second color: hover, telemetry
   readonly property color alert: "#FF3B30"     // errors
 
   text: bone

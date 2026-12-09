@@ -40,6 +40,7 @@ depends=(
   'systemd'
   'ttf-advent-pro'
   'ttf-chakra-petch'
+  'ttf-dive-fonts'
   'ttf-ibm-plex'
   'ttf-jetbrains-mono'
   'ttf-onest'
