@@ -1,12 +1,11 @@
 import QtQuick
-import QtCore
-import Quickshell.Io
 
 // dive.sh colours for the lock screen and the login (SDDM) screen.
-// Same property names as Pond's lockscreen/frontend/Theme.qml. The main
-// colour, second colour and headings font follow Settings > System >
-// Fonts & colors (~/.config/dive/look.json); the login screen runs as a
-// different user, so it always uses the defaults below.
+// Same property names as Pond's lockscreen/frontend/Theme.qml.
+//
+// Keep this file plain QtQuick: the login screen runs inside SDDM's own Qt,
+// not Quickshell, so importing Quickshell modules here (e.g. Quickshell.Io)
+// breaks the login theme and SDDM falls back to its default screen.
 QtObject {
     id: root
     property color accent: "#E6FF00"
@@ -27,19 +26,4 @@ QtObject {
 
     readonly property string displayFont: headingFont
     readonly property string uiFont: "Onest"
-
-    property FileView look: FileView {
-        path: StandardPaths.writableLocation(StandardPaths.ConfigLocation) + "/dive/look.json"
-        printErrors: false
-        watchChanges: true
-        onFileChanged: reload()
-        onLoaded: {
-            try {
-                const saved = JSON.parse(text());
-                if (saved.accent) root.accent = saved.accent;
-                if (saved.secondary) root.secondary = saved.secondary;
-                if (saved.displayFont) root.headingFont = saved.displayFont;
-            } catch (e) { console.warn("dive.sh look settings:", e); }
-        }
-    }
 }
