@@ -368,8 +368,11 @@ DESKTOP
   fi
 
   say "Vesktop theme"
-  mkdir -p "$CFG/vesktop/themes"
-  cp "$HERE/dotfiles/vesktop/dive.theme.css" "$CFG/vesktop/themes/"
+  # Discord theme: Vesktop and Equicord (official Discord) read different folders
+  for d in vesktop Equicord; do
+    mkdir -p "$CFG/$d/themes"
+    cp "$HERE/dotfiles/vesktop/dive.theme.css" "$CFG/$d/themes/"
+  done
   note "Turn it on in Vesktop: Settings → Vencord → Themes → dive.sh"
 
   say "LazyVim"

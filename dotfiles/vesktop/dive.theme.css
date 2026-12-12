@@ -1,6 +1,6 @@
 /**
  * @name dive.sh
- * @version 1.0.0
+ * @version 1.1.0
  * @author diveshbakshani
  * @authorLink https://github.com/diveshbakshani
  * @description Acid and violet on void, square corners, technical type. Matches the dive.sh desktop.
@@ -11,7 +11,7 @@
 /* │ DIVE.SH // DISCORD THEME                                                                                         │ */
 /* ├──────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────┤ */
 /* │ Name                 │ dive.sh                                                                                   │ */
-/* │ Version              │ 1.0.0                                                                                     │ */
+/* │ Version              │ 1.1.0                                                                                     │ */
 /* │ For                  │ Vesktop / Vencord (also BetterDiscord)                                                    │ */
 /* │ License              │ MIT                                                                                       │ */
 /* ├──────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┤ */
@@ -250,10 +250,44 @@ pre,
   background: var(--dive-slate) !important;
 }
 
+/* Banners at the top of the app (updates, "enable notifications", promos): quiet plate with a violet edge
+   instead of a solid bright bar. Error banners keep a red edge. */
+[class^="notice_"],
+[class*=" notice_"] {
+  background: var(--dive-plate) !important;
+  color: var(--dive-bone) !important;
+  box-shadow: inset 3px 0 0 var(--dive-secondary), inset 0 -1px 0 var(--dive-edge) !important;
+  font-family: var(--dive-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+[class^="notice_"][class*="colorDanger_"],
+[class*=" notice_"][class*="colorDanger_"] {
+  box-shadow: inset 3px 0 0 var(--dive-alert), inset 0 -1px 0 var(--dive-edge) !important;
+}
+[class^="notice_"] *,
+[class*=" notice_"] * {
+  color: var(--dive-bone) !important;
+}
+[class^="notice_"] button,
+[class*=" notice_"] button {
+  background: transparent !important;
+  border: 1px solid var(--dive-edge) !important;
+  color: var(--dive-bone) !important;
+}
+[class^="notice_"] button:hover,
+[class*=" notice_"] button:hover {
+  border-color: var(--dive-secondary) !important;
+}
+
 
 /* ┌──────────────────────┬───────────────────────────────────────────────────────────────────────────────[─]─[□]─[×]─┐ */
 /* │ 1.4 REMOVE           │ [OFF] Hide buttons you don't use. Remove the comment around a rule to turn it on.         │ */
 /* └──────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘ */
+
+/* Top banners (updates, "enable notifications", promos)
+[class^="notice_"], [class*=" notice_"] { display: none !important; }
+*/
 
 /* Gift button in the message box */
 /* button[aria-label="Send a gift"] { display: none !important; } */
