@@ -18,6 +18,8 @@ My Arch Linux setup in one script: install plain Arch, run `./dive.sh`, reboot.
 | **Editor** | Neovim with LazyVim |
 | **Desktop** | niri scrolling tiling + a restyled build of [Pond](https://butterfly.so/pond)'s shell: sidebar with workspace minimap, settings, notifications, lock screen, login screen, launcher (Vicinae), kitty and fastfetch themes |
 | **Boot** | Stock GRUB with Windows in the menu (remembers your last choice), and a boot splash where the d_ emblem fills in dot by dot |
+| **Keybind cheat sheet** | **Super+/**: every shortcut from your niri config, grouped and searchable, plus a "Getting around" guide; stays in sync when you change keybinds |
+| **Discord** | `dive.theme.css` for Vesktop: acid and violet on void, square corners, Oxanium and JetBrains Mono |
 | **Look settings** | Settings → System → **Fonts & colors**: headings font, text font, main and second color, applied live |
 
 ## Quick start
