@@ -1,0 +1,292 @@
+/**
+ * @name dive.sh
+ * @version 1.0.0
+ * @author diveshbakshani
+ * @authorLink https://github.com/diveshbakshani
+ * @description Acid and violet on void, square corners, technical type. Matches the dive.sh desktop.
+ * @source https://github.com/diveshbakshani/dive.sh
+*/
+
+/* ┌──────────────────────────────────────────────────────────────────────────────────────────────────────[─]─[□]─[×]─┐ */
+/* │ DIVE.SH // DISCORD THEME                                                                                         │ */
+/* ├──────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────┤ */
+/* │ Name                 │ dive.sh                                                                                   │ */
+/* │ Version              │ 1.0.0                                                                                     │ */
+/* │ For                  │ Vesktop / Vencord (also BetterDiscord)                                                    │ */
+/* │ License              │ MIT                                                                                       │ */
+/* ├──────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┤ */
+/* │                                                                                                                  │ */
+/* │ Edit the SKIN block to change colours and fonts. Modules further down can be switched off by turning their      │ */
+/* │ rules into a comment, or on by removing the comment around them.                                                 │ */
+/* │                                                                                                                  │ */
+/* │ [ON]  enabled by default        [OFF] disabled by default                                                        │ */
+/* │                                                                                                                  │ */
+/* └──────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘ */
+
+
+/* ┌──────────────────────┬───────────────────────────────────────────────────────────────────────────────[─]─[□]─[×]─┐ */
+/* │ 1.0 SKIN             │ Colours and fonts. Same values as Settings > System > Fonts & colors on the desktop.      │ */
+/* └──────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘ */
+
+:root {
+  --dive-void: #0a0a0d;        /* deepest background */
+  --dive-slate: #131218;       /* panels, sidebars */
+  --dive-plate: #1a1822;       /* raised surfaces, inputs */
+  --dive-edge: #262136;        /* hairline borders */
+  --dive-bone: #f2f0ea;        /* main text */
+  --dive-dim: #8a8496;         /* muted text */
+  --dive-accent: #e6ff00;      /* main colour: acid */
+  --dive-secondary: #9d4edd;   /* second colour: violet */
+  --dive-alert: #ff3b30;       /* errors, danger */
+  --dive-on-accent: #0a0a0d;   /* text on acid buttons */
+
+  --dive-font-text: "Oxanium", "Onest", sans-serif;
+  --dive-font-display: "Chakra Petch", "Oxanium", sans-serif;
+  --dive-font-mono: "JetBrains Mono", "IBM Plex Mono", monospace;
+}
+
+
+/* ┌──────────────────────┬───────────────────────────────────────────────────────────────────────────────[─]─[□]─[×]─┐ */
+/* │ 1.1 PALETTE          │ [ON] Maps the skin onto Discord's own colour variables (older and newer names).           │ */
+/* └──────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘ */
+
+:root,
+.theme-dark,
+.theme-darker,
+.theme-midnight,
+.visual-refresh.theme-dark {
+  /* Backgrounds */
+  --background-primary: var(--dive-void);
+  --background-secondary: var(--dive-slate);
+  --background-secondary-alt: var(--dive-slate);
+  --background-tertiary: var(--dive-void);
+  --background-accent: var(--dive-plate);
+  --background-floating: var(--dive-slate);
+  --background-nested-floating: var(--dive-plate);
+  --background-base-lowest: var(--dive-void);
+  --background-base-lower: var(--dive-void);
+  --background-base-low: var(--dive-slate);
+  --background-surface-high: var(--dive-slate);
+  --background-surface-higher: var(--dive-plate);
+  --background-surface-highest: var(--dive-plate);
+  --chat-background-default: var(--dive-void);
+  --modal-background: var(--dive-slate);
+  --modal-footer-background: var(--dive-void);
+  --home-background: var(--dive-void);
+  --bg-overlay-chat: var(--dive-void);
+  --bg-base-primary: var(--dive-void);
+  --bg-base-secondary: var(--dive-slate);
+  --bg-base-tertiary: var(--dive-void);
+  --input-background: var(--dive-plate);
+  --channeltextarea-background: var(--dive-plate);
+  --deprecated-card-bg: var(--dive-slate);
+
+  /* Hover and selection washes */
+  --background-modifier-hover: rgb(157 78 221 / 0.12);
+  --background-modifier-active: rgb(157 78 221 / 0.18);
+  --background-modifier-selected: rgb(230 255 0 / 0.10);
+  --background-modifier-accent: var(--dive-edge);
+  --background-mod-subtle: rgb(157 78 221 / 0.10);
+  --background-mod-normal: rgb(157 78 221 / 0.16);
+  --background-mod-strong: rgb(157 78 221 / 0.24);
+  --border-subtle: var(--dive-edge);
+  --border-normal: var(--dive-edge);
+  --border-strong: var(--dive-secondary);
+
+  /* Text */
+  --text-normal: var(--dive-bone);
+  --text-default: var(--dive-bone);
+  --text-strong: var(--dive-bone);
+  --text-muted: var(--dive-dim);
+  --text-secondary: var(--dive-dim);
+  --header-primary: var(--dive-bone);
+  --header-secondary: var(--dive-dim);
+  --channels-default: var(--dive-dim);
+  --text-link: var(--dive-accent);
+  --text-brand: var(--dive-accent);
+  --text-danger: var(--dive-alert);
+
+  /* Icons and buttons */
+  --interactive-normal: var(--dive-dim);
+  --interactive-hover: var(--dive-bone);
+  --interactive-active: var(--dive-accent);
+  --interactive-muted: #4a4458;
+  --icon-default: var(--dive-dim);
+  --icon-strong: var(--dive-bone);
+  --brand-experiment: var(--dive-accent);
+  --brand-500: var(--dive-accent);
+  --brand-560: #cfe600;
+  --brand-600: #b8cc00;
+  --control-brand-foreground: var(--dive-accent);
+  --button-filled-brand-background: var(--dive-accent);
+  --button-filled-brand-background-hover: #cfe600;
+  --button-filled-brand-text: var(--dive-on-accent);
+  --mention-foreground: var(--dive-accent);
+  --mention-background: rgb(157 78 221 / 0.28);
+  --info-warning-foreground: var(--dive-accent);
+  --status-danger: var(--dive-alert);
+
+  /* Scrollbars */
+  --scrollbar-thin-thumb: var(--dive-edge);
+  --scrollbar-thin-track: transparent;
+  --scrollbar-auto-thumb: var(--dive-edge);
+  --scrollbar-auto-track: transparent;
+  --scrollbar-auto-scrollbar-color-thumb: var(--dive-edge);
+  --scrollbar-auto-scrollbar-color-track: transparent;
+
+  /* Fonts */
+  --font-primary: var(--dive-font-text);
+  --font-display: var(--dive-font-display);
+  --font-headline: var(--dive-font-display);
+  --font-code: var(--dive-font-mono);
+}
+
+
+/* ┌──────────────────────┬───────────────────────────────────────────────────────────────────────────────[─]─[□]─[×]─┐ */
+/* │ 1.2 SHAPE            │ [ON] Square corners everywhere. Avatars stay round (Discord draws them with a mask).      │ */
+/* └──────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘ */
+
+:root {
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-round: 0px;
+}
+button,
+input,
+textarea,
+[class*="button_"],
+[class*="card_"],
+[class*="container_"],
+[class*="wrapper_"],
+[class*="channelTextArea_"],
+[class*="scrollableContainer_"],
+[class*="menu_"],
+[class*="popout_"],
+[class*="tooltip_"],
+[class*="modal_"],
+[class*="root_"],
+[class*="embedFull_"],
+[class*="attachment_"],
+[class*="codeContainer_"],
+[class*="link_"],
+[class*="item_"],
+pre,
+code {
+  border-radius: 0 !important;
+}
+
+
+/* ┌──────────────────────┬───────────────────────────────────────────────────────────────────────────────[─]─[□]─[×]─┐ */
+/* │ 1.3 ACCENTS          │ [ON] Acid for what's active, violet for hover and highlights.                             │ */
+/* └──────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘ */
+
+/* Text selection */
+::selection {
+  background: var(--dive-accent);
+  color: var(--dive-on-accent);
+}
+
+/* Selected channel / DM: acid bar on the left */
+[class*="modeSelected_"] [class*="link_"],
+[class*="selected_"][class*="channel_"] [class*="link_"] {
+  box-shadow: inset 3px 0 0 var(--dive-accent);
+  background: rgb(230 255 0 / 0.08) !important;
+}
+
+/* Server list: active pill in acid */
+[class*="listItem_"] [class*="pill_"] span,
+[class*="listItem_"] [class*="pill_"] [class*="item_"] {
+  background-color: var(--dive-accent) !important;
+}
+
+/* Section headings in the channel list: small, spaced, violet */
+[class*="containerDefault_"] h3,
+[class*="headerText_"] {
+  font-family: var(--dive-font-mono) !important;
+  letter-spacing: 0.12em;
+  color: var(--dive-secondary) !important;
+}
+
+/* Messages that mention you */
+[class*="mentioned_"] {
+  background: rgb(157 78 221 / 0.10) !important;
+}
+[class*="mentioned_"]::before {
+  background: var(--dive-secondary) !important;
+}
+
+/* Inline code and code blocks */
+code,
+pre,
+[class*="codeContainer_"] code {
+  font-family: var(--dive-font-mono) !important;
+  background: var(--dive-slate) !important;
+  border: 1px solid var(--dive-edge) !important;
+}
+
+/* Message box: hairline border, acid when focused */
+[class*="channelTextArea_"] {
+  border: 1px solid var(--dive-edge);
+}
+[class*="channelTextArea_"]:focus-within {
+  border-color: var(--dive-accent);
+}
+
+/* Popouts, menus and modals: violet hairline */
+[class*="menu_"],
+[class*="popout_"],
+[class*="modal_"],
+[class*="userPopoutOuter_"] {
+  border: 1px solid rgb(157 78 221 / 0.6) !important;
+  box-shadow: none !important;
+}
+
+/* Embeds: violet edge instead of the default bar colour */
+[class*="embedFull_"] {
+  border-left: 3px solid var(--dive-secondary) !important;
+  background: var(--dive-slate) !important;
+}
+
+
+/* ┌──────────────────────┬───────────────────────────────────────────────────────────────────────────────[─]─[□]─[×]─┐ */
+/* │ 1.4 REMOVE           │ [OFF] Hide buttons you don't use. Remove the comment around a rule to turn it on.         │ */
+/* └──────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘ */
+
+/* Gift button in the message box */
+/* button[aria-label="Send a gift"] { display: none !important; } */
+
+/* Sticker button in the message box */
+/* button[aria-label="Open sticker picker"] { display: none !important; } */
+
+/* GIF button in the message box */
+/* button[aria-label="Open GIF picker"] { display: none !important; } */
+
+/* Nitro tab in the DM list */
+/* a[href="/store"] { display: none !important; } */
+
+/* Help button in the top bar */
+/* a[href*="support.discord.com"] { display: none !important; } */
+
+
+/* ┌──────────────────────┬───────────────────────────────────────────────────────────────────────────────[─]─[□]─[×]─┐ */
+/* │ 1.5 EXTRAS           │ [OFF] Optional looks.                                                                     │ */
+/* └──────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘ */
+
+/* Monospace everywhere (the blocky, spaced Marathon-style look). Turn on by removing the comment: */
+/*
+:root, .theme-dark, .visual-refresh.theme-dark {
+  --font-primary: "Space Mono", var(--dive-font-mono);
+  --font-display: "Martian Mono", var(--dive-font-mono);
+}
+*/
+
+/* Faint dot grid behind the chat, like the boot splash. Turn on by removing the comment: */
+/*
+[class*="chat_"] {
+  background-image: radial-gradient(rgb(157 78 221 / 0.10) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+*/

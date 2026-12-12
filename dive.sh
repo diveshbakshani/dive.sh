@@ -367,6 +367,11 @@ DESKTOP
     note "Firefox is the default browser"
   fi
 
+  say "Vesktop theme"
+  mkdir -p "$CFG/vesktop/themes"
+  cp "$HERE/dotfiles/vesktop/dive.theme.css" "$CFG/vesktop/themes/"
+  note "Turn it on in Vesktop: Settings → Vencord → Themes → dive.sh"
+
   say "LazyVim"
   if [[ -e $CFG/nvim ]]; then
     note "you already have an nvim config; leaving it alone"
