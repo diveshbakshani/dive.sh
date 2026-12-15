@@ -3,7 +3,7 @@
 # applied. Recipe based on Butterfly's pond-shell PKGBUILD.
 
 pkgname=dive-shell
-pkgver=0.3.0.r8
+pkgver=0.3.0.r20261215
 pkgrel=1
 pkgdesc='dive.sh shell for niri (from Pond)'
 arch=('any')
@@ -60,7 +60,7 @@ backup=(
   'etc/xdg/gtk-4.0/settings.ini'
 )
 
-_commit=8b6dea44596a6474f33c20035d4312a9f3dee4bd
+_commit=580d98fb1f7943ccbf8b4fcdd38af7c69a82b41b
 source=("pond-interface::git+$url.git#commit=$_commit")
 sha256sums=('SKIP')
 

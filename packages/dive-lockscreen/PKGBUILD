@@ -3,7 +3,7 @@
 # Recipe based on Butterfly's pond-lockscreen PKGBUILD.
 
 pkgname=dive-lockscreen
-pkgver=0.3.0.r8
+pkgver=0.3.0.r20261215
 pkgrel=1
 pkgdesc='Lock screen and login screen for dive.sh (from Pond)'
 arch=('x86_64')
@@ -22,7 +22,7 @@ makedepends=('git' 'cmake' 'ninja' 'python')
 provides=('pond-lockscreen')
 conflicts=('pond-lockscreen')
 
-_commit=8b6dea44596a6474f33c20035d4312a9f3dee4bd
+_commit=580d98fb1f7943ccbf8b4fcdd38af7c69a82b41b
 source=("pond-interface::git+$url.git#commit=$_commit")
 sha256sums=('SKIP')
 
