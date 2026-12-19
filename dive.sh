@@ -304,6 +304,20 @@ step_desktop() {
     warn "Vicinae isn't installed, so Super+Space won't open anything. Install it with: paru -S vicinae-bin"
   fi
 
+  say "Stay awake during video"
+  # niri has no D-Bus screensaver inhibit, so apps like Steam, Electron players and
+  # XWayland games can't stop the idle lock. This keeps the screen on while sound plays.
+  command -v wayland-pipewire-idle-inhibit >/dev/null ||
+    paru -S --needed --noconfirm wayland-pipewire-idle-inhibit ||
+    warn "wayland-pipewire-idle-inhibit didn't install; the screen may lock during videos"
+  mkdir -p "$CFG/wayland-pipewire-idle-inhibit"
+  cp "$HERE/dotfiles/idle-inhibit/config.toml" "$CFG/wayland-pipewire-idle-inhibit/config.toml"
+  if command -v wayland-pipewire-idle-inhibit >/dev/null; then
+    systemctl --user enable wayland-pipewire-idle-inhibit.service >/dev/null 2>&1 &&
+      systemctl --user restart wayland-pipewire-idle-inhibit.service >/dev/null 2>&1 &&
+      note "screen stays on while something plays sound (not Spotify or Discord)"
+  fi
+
   say "Services"
   local svc
   for svc in NetworkManager bluetooth power-profiles-daemon; do

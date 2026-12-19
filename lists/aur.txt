@@ -4,3 +4,4 @@
 vesktop-bin               # Discord client with working screen share on Wayland
 visual-studio-code-bin    # Microsoft's VS Code (extension marketplace works)
 vicinae-bin               # app launcher (Super+Space)
+wayland-pipewire-idle-inhibit  # keeps the screen awake while video/games play sound

@@ -1,0 +1,21 @@
+# Keeps the screen awake (no dim, lock or power-off) while something plays sound,
+# e.g. a video in Firefox, a movie app or a game. Installed by ./dive.sh desktop.
+# Docs: https://github.com/rafaelrc7/wayland-pipewire-idle-inhibit
+
+verbosity = "WARN"
+media_minimum_duration = 5   # seconds of sound before the screen is kept awake
+idle_inhibitor = "wayland"
+
+# Sound from these apps does NOT keep the screen awake (music and voice chat).
+# Delete an entry to let it keep the screen on. Values are regexes.
+[[node_blacklist]]
+app_name = "(?i)spotify"
+
+[[node_blacklist]]
+name = "(?i)spotify"
+
+[[node_blacklist]]
+app_name = "(?i)(discord|vesktop|equibop|webrtc)"
+
+[[node_blacklist]]
+name = "(?i)(discord|vesktop|equibop|webrtc)"
