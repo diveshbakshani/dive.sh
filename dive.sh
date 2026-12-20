@@ -178,6 +178,16 @@ default_mode = "Gaming"
 TOML
   fi
   sudo systemctl enable scx_loader.service
+
+  say "Memory for big games (Star Citizen etc.)"
+  # More memory maps than Arch's default, and compressed swap in RAM at half the RAM size.
+  printf 'vm.max_map_count = 16777216\n' | sudo install -Dm644 /dev/stdin /etc/sysctl.d/80-dive-games.conf
+  sudo sysctl -q --system
+  if [[ ! -f /etc/systemd/zram-generator.conf ]] || ! grep -q 'ram / 2' /etc/systemd/zram-generator.conf; then
+    printf '[zram0]\nzram-size = ram / 2\ncompression-algorithm = zstd\n' |
+      sudo install -Dm644 /dev/stdin /etc/systemd/zram-generator.conf
+    note "zram swap set to half your RAM (applies after a reboot)"
+  fi
 }
 
 # ---------------------------------------------------------------- gaming + apps
