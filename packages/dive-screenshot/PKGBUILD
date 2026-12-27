@@ -2,7 +2,7 @@
 # dive.sh changes applied. Recipe based on Butterfly's pond-screenshot PKGBUILD.
 
 pkgname=dive-screenshot
-pkgver=0.3.0.r8
+pkgver=0.3.0.r20261221
 pkgrel=1
 pkgdesc='Screenshot tool for dive.sh (from Pond)'
 arch=('x86_64')
@@ -14,7 +14,7 @@ makedepends=('git' 'cmake' 'ninja' 'python')
 provides=('pond-screenshot')
 conflicts=('pond-screenshot')
 
-_commit=8b6dea44596a6474f33c20035d4312a9f3dee4bd
+_commit=b859ffe74e1a0bda1e47794c62621fae058042e5
 source=("pond-interface::git+$url.git#commit=$_commit")
 sha256sums=('SKIP')
 

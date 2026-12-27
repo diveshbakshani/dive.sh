@@ -2,7 +2,7 @@
 # Recipe based on Butterfly's pond-wallpaper PKGBUILD.
 
 pkgname=dive-wallpaper
-pkgver=0.3.0.r8
+pkgver=0.3.0.r20261221
 pkgrel=1
 pkgdesc='Wallpaper engine for dive.sh (from Pond)'
 arch=('any')
@@ -14,7 +14,7 @@ provides=('pond-wallpaper')
 conflicts=('pond-wallpaper')
 
 # Upstream commit to build. To update: change this, then run ../../build.sh again.
-_commit=8b6dea44596a6474f33c20035d4312a9f3dee4bd
+_commit=b859ffe74e1a0bda1e47794c62621fae058042e5
 source=("pond-interface::git+$url.git#commit=$_commit")
 sha256sums=('SKIP')
 
