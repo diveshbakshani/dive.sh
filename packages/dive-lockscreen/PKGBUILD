@@ -43,6 +43,10 @@ package() {
 
   find lockscreen -type f \( -name '*.qml' -o -name '*.js' -o -name '*.png' -o -name '*.svg' \) \
     -exec install -Dm644 '{}' "$destination/{}" \;
+  # PAM configs the lock screen loads from its own folder (fingerprint unlock, deny fallback)
+  if [[ -d lockscreen/session/pam.d ]]; then
+    install -Dm644 lockscreen/session/pam.d/* -t "$destination/lockscreen/session/pam.d"
+  fi
   install -Dm644 lockscreen/greeter/{metadata.desktop,niri.kdl} -t "$destination/lockscreen/greeter"
   install -Dm755 lockscreen/greeter/compositor -t "$destination/lockscreen/greeter"
   install -Dm644 lockscreen/greeter/tmpfiles.conf "$pkgdir/usr/lib/tmpfiles.d/dive-lockscreen.conf"
